@@ -150,6 +150,9 @@ safe-buffer/index.js:
   .subtitle { font-size: 12px; color: rgba(255,255,255,.9); margin: 0; }
   .topbar-status { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; margin-bottom: 18px; }
   .topbar-status p { margin: 0; }
+  .auto-refresh-btn { border: 1px solid var(--border); background: var(--surface-1); color: var(--series-1-dark); border-radius: 6px; padding: 2px 9px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .auto-refresh-btn:hover { border-color: var(--series-1); }
+  .auto-refresh-btn:disabled { opacity: .5; cursor: progress; }
   .topbar-status .load-status:empty, .topbar-status .meta:empty { display: none; }
   .meta { font-size: 12px; color: var(--text-muted); margin-top: 0; }
 
@@ -618,6 +621,36 @@ safe-buffer/index.js:
   .gf-save-flash { font-size: 11px; color: var(--status-good); margin-top: 6px; min-height: 14px; opacity: 0; transition: opacity 0.2s; }
   .gf-save-flash.show { opacity: 1; }
   .gf-add-btn { margin-top: 4px; }
+  /* GF-Themen als Board: Umschalter + vier Status-Spalten */
+  .gf-view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .gf-view-switch button { border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 11.5px; padding: 4px 10px; cursor: pointer; }
+  .gf-view-switch button + button { border-left: 1px solid var(--border); }
+  .gf-view-switch button.on { background: var(--series-1); color: #fff; font-weight: 600; }
+  .gf-themen-list.gf-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  @media (max-width: 1000px) { .gf-themen-list.gf-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .gf-themen-list.gf-board { grid-template-columns: 1fr; } }
+  .gf-board-col { background: var(--page-plane); border: 1px solid var(--border); border-top: 3px solid var(--pill-color); border-radius: 10px; padding: 8px; min-width: 0; transition: background .15s; }
+  .gf-board-col.drop-hover { background: color-mix(in srgb, var(--pill-color) 10%, var(--page-plane)); }
+  .gf-board-col-head { display: flex; align-items: center; gap: 7px; padding: 2px 4px 8px; font-size: 12px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: .04em; }
+  .gf-board-col-head .gf-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pill-color); }
+  .gf-board-col-count { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+  .gf-board-col-body { display: flex; flex-direction: column; gap: 8px; min-height: 60px; }
+  .gf-board-hidden-hint { font-size: 11px; color: var(--text-muted); text-align: center; padding: 8px 0; font-style: italic; }
+  .gf-board .gf-thema-card.dragging { opacity: .45; }
+  .gf-board .gf-thema-card.collapsed-card { cursor: grab; }
+  .gf-board .gf-thema-summary { flex-wrap: wrap; gap: 6px 8px; padding: 9px 10px; align-items: center; }
+  .gf-board .gf-thema-summary-titel { order: 5; flex: 1 1 100%; white-space: normal; overflow: visible; line-height: 1.35; }
+  .gf-board .gf-thema-summary-dot { display: none; }
+  .gf-board .gf-thema-summary-resp { order: 6; max-width: 60%; }
+  .gf-board .gf-thema-summary-termin { order: 7; margin-left: auto; }
+  .gf-board .gf-thema-summary-caret { order: 1; margin-left: auto; }
+  .gf-board .gf-thema-summary-gruppe { order: 0; max-width: 85%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gf-board .gf-thema-card.expanded .gf-thema-summary { padding: 10px 10px 4px; }
+  .gf-board .gf-thema-body { padding: 0 10px 10px; }
+  .gf-board .gf-thema-row1 { flex-wrap: wrap; }
+  .gf-board .gf-thema-row1 input.gf-gruppe-input { flex: 1 1 100%; width: auto; }
+  .gf-board .gf-thema-row1 input.gf-titel { flex: 1 1 0; min-width: 0; }
+  .gf-board .gf-thema-meta { grid-template-columns: 1fr; }
   .gf-empty { color: var(--text-muted); font-size: 13px; padding: 20px 0; text-align: center; }
 
   /* GF-only Zusatzinfos je Projekt (Detailansicht + Bearbeiten-Formular) */
@@ -985,6 +1018,10 @@ safe-buffer/index.js:
   .vg-nf-row input[type=date] { width: auto; flex: 1; min-width: 130px; font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
   .vg-links { background: var(--page-plane); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
   .vg-links a { color: var(--series-1); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .vg-arch-btn { margin-left: auto; border: none; background: transparent; cursor: pointer; font-size: 12px; line-height: 1; padding: 1px 3px; opacity: .55; border-radius: 4px; }
+  .vg-arch-btn:hover { opacity: 1; background: color-mix(in srgb, var(--status-good) 14%, transparent); }
+  .vg-arch-all { margin-left: 6px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); border-radius: 6px; font: inherit; font-size: 10.5px; font-weight: 600; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
+  .vg-arch-all:hover { border-color: var(--status-good); color: var(--status-good); }
   .vg-df { padding: 11px 15px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
 
@@ -1301,6 +1338,8 @@ try {
 let gfSession = null;
 let GF_THEMEN = [];
 let gfHideErledigt = false; // Übersichts-Filter: erledigte GF-Themen ausblenden (nur UI, nicht gespeichert)
+let gfView = "board"; // GF-Themen-Ansicht: "board" (Spalten je Status) oder "liste"; Wahl je Browser gemerkt
+try { if (localStorage.getItem("gfThemenView") === "liste") gfView = "liste"; } catch (e) { /* Standard: Board */ }
 let expandedGfId = null; // welches Thema aktuell als volle Bearbeiten-Karte aufgeklappt ist (nur UI)
 const GF_STATUS_META = {
   "offen": { cls: "gf-status-offen", color: "var(--status-critical)" },
@@ -1890,17 +1929,25 @@ async function loadAnsprechpartner() {
   await Promise.all([loadKontakteZentral(), loadAnsprechpartnerZuordnungen(PROJEKT_AP_CTX)]);
 }
 
+// Lädt alle Dashboard-Daten in die globalen Speicher (ohne zu zeichnen) - genutzt beim Start
+// und von der automatischen Aktualisierung (siehe "Automatische Aktualisierung" unten).
+async function fetchAllData() {
+  const res = await fetch(`${REST}?select=id,data,updated_at`, { headers: HEADERS });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const rows = await res.json();
+  DATA = rows.map(r => ({ ...r.data, _id: r.id, _updated_at: r.updated_at }));
+  sortDataArray(DATA);
+  await Promise.all([loadProtokollData(), loadTerminplaene(), loadEingaenge(), loadAnsprechpartner(), loadTodos(), loadToolStats()]);
+}
+
 async function loadData() {
   const statusEl = document.getElementById("load-status");
   statusEl.textContent = "Lade Daten aus Supabase …";
   statusEl.classList.remove("error");
   try {
-    const res = await fetch(`${REST}?select=id,data,updated_at`, { headers: HEADERS });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const rows = await res.json();
-    DATA = rows.map(r => ({ ...r.data, _id: r.id, _updated_at: r.updated_at }));
-    sortDataArray(DATA);
-    await Promise.all([loadProtokollData(), loadTerminplaene(), loadEingaenge(), loadAnsprechpartner(), loadTodos(), loadToolStats()]);
+    await fetchAllData();
+    AUTO_REFRESH.last = Date.now();
+    AUTO_REFRESH.sig = autoDataSignature();
     statusEl.textContent = "";
     renderAll();
     applyDeepLink();
@@ -6298,22 +6345,74 @@ function renderGFThemenSection() {
     `<span class="gf-status-pill" style="--pill-color:${gfStatusMeta(s).color}"><span class="gf-status-dot"></span>${counts[s]} ${escapeHtml(s)}</span>`
   ).join("")
     + `<span class="gf-themen-summary-spacer"></span>`
-    + `<label class="gf-hide-done-toggle"><input type="checkbox" id="gf-hide-done-cb"${gfHideErledigt ? " checked" : ""}> Erledigte ausblenden</label>`;
+    + `<label class="gf-hide-done-toggle"><input type="checkbox" id="gf-hide-done-cb"${gfHideErledigt ? " checked" : ""}> Erledigte ausblenden</label>`
+    + `<span class="gf-view-switch" role="group" aria-label="Ansicht">`
+    + `<button type="button" data-gfview="board" class="${gfView === "board" ? "on" : ""}">▦ Board</button>`
+    + `<button type="button" data-gfview="liste" class="${gfView === "liste" ? "on" : ""}">☰ Liste</button></span>`;
   document.getElementById("gf-hide-done-cb").addEventListener("change", e => {
     gfHideErledigt = e.target.checked;
     renderGFThemenSection();
   });
+  summaryEl.querySelectorAll("[data-gfview]").forEach(b => b.addEventListener("click", () => {
+    gfView = b.dataset.gfview;
+    try { localStorage.setItem("gfThemenView", gfView); } catch (e) { /* nur Komfort */ }
+    renderGFThemenSection();
+  }));
+
+  // Board-Ansicht: je Status eine Spalte; Karten per Ziehen zwischen den Spalten verschieben
+  // (setzt den Status und speichert sofort). Aufklappen/Bearbeiten wie in der Listenansicht.
+  const isBoard = gfView === "board";
+  list.classList.toggle("gf-board", isBoard);
+  const colBodies = {};
+  if (isBoard) {
+    Object.keys(counts).forEach(s => {
+      const col = document.createElement("div");
+      col.className = "gf-board-col";
+      col.style.setProperty("--pill-color", gfStatusMeta(s).color);
+      const head = document.createElement("div");
+      head.className = "gf-board-col-head";
+      head.innerHTML = `<span class="gf-status-dot"></span><span class="gf-board-col-title"></span><span class="gf-board-col-count">${counts[s]}</span>`;
+      head.querySelector(".gf-board-col-title").textContent = s;
+      const body = document.createElement("div");
+      body.className = "gf-board-col-body";
+      body.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("drop-hover"); });
+      body.addEventListener("dragleave", e => { if (!body.contains(e.relatedTarget)) col.classList.remove("drop-hover"); });
+      body.addEventListener("drop", async e => {
+        e.preventDefault();
+        col.classList.remove("drop-hover");
+        const id = e.dataTransfer.getData("text/gf-thema");
+        const item = GF_THEMEN.find(t => t._id === id);
+        if (!item || (item.status || "offen") === s) return;
+        const alt = item.status;
+        item.status = s;
+        renderGFThemenSection();
+        try { await gfSaveThema(item); }
+        catch (err) { item.status = alt; renderGFThemenSection(); alert("Speichern fehlgeschlagen: " + err.message); }
+      });
+      if (s === "erledigt" && gfHideErledigt && counts[s]) {
+        const h = document.createElement("div");
+        h.className = "gf-board-hidden-hint";
+        h.textContent = counts[s] + " ausgeblendet";
+        body.appendChild(h);
+      }
+      col.appendChild(head);
+      col.appendChild(body);
+      list.appendChild(col);
+      colBodies[s] = body;
+    });
+  }
 
   let lastGFGroup = null;
   let anyCardShown = false;
   sortGFThemenForDisplay(GF_THEMEN).forEach(item => {
     if (gfHideErledigt && item.status === "erledigt") return;
     anyCardShown = true;
+    const target = isBoard ? (colBodies[item.status] || colBodies["offen"]) : list;
     // Sammelüberschrift: Themen mit derselben (nicht-leeren) "Gruppe" werden unter einer
     // gemeinsamen Überschrift zusammengefasst, sobald sie aufeinanderfolgen – genau wie bei
-    // gleichlautenden Titeln in der Protokoll-App.
+    // gleichlautenden Titeln in der Protokoll-App. (Im Board steht die Gruppe als Etikett auf der Karte.)
     const groupVal = (item.gruppe || "").trim();
-    if (groupVal && groupVal !== lastGFGroup) {
+    if (!isBoard && groupVal && groupVal !== lastGFGroup) {
       const gh = document.createElement("div");
       gh.className = "gf-group-heading";
       gh.innerHTML = `<span></span>`;
@@ -6368,7 +6467,16 @@ function renderGFThemenSection() {
       renderGFThemenSection();
     });
     card.appendChild(summary);
-    if (!isOpen) { list.appendChild(card); return; }
+    if (isBoard && !isOpen) {
+      card.draggable = true;
+      card.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text/gf-thema", item._id);
+        e.dataTransfer.effectAllowed = "move";
+        card.classList.add("dragging");
+      });
+      card.addEventListener("dragend", () => card.classList.remove("dragging"));
+    }
+    if (!isOpen) { target.appendChild(card); return; }
 
     const body = document.createElement("div");
     body.className = "gf-thema-body";
@@ -6490,9 +6598,9 @@ function renderGFThemenSection() {
     });
 
     card.appendChild(body);
-    list.appendChild(card);
+    target.appendChild(card);
   });
-  if (!anyCardShown) {
+  if (!anyCardShown && !isBoard) {
     const hint = document.createElement("div");
     hint.className = "gf-empty";
     hint.textContent = "Alle Themen sind erledigt und ausgeblendet – oben „Erledigte ausblenden“ abwählen, um sie wieder zu sehen.";
@@ -6725,7 +6833,7 @@ function vgItems(p) {
   (TODOS[p._id] || []).forEach(t => out.push({
     key: "t:" + t.id, kind: "todo", id: t.id, titel: t.text || "(ohne Titel)", status: VG_TODO_ZU_STATUS[t.status || "offen"] || "todo",
     rohStatus: t.status || "offen", wer: t.verantwortlich || "", termin: t.termin || "", nach: t.nachfrist || "",
-    prio: !!t.prio, created: t.created_at, anhaenge: Array.isArray(t.anhaenge) ? t.anhaenge : [], mail: (t.mail && typeof t.mail === "object") ? t.mail : null,
+    prio: !!t.prio, created: t.created_at, archiviert: !!t.archiviert, anhaenge: Array.isArray(t.anhaenge) ? t.anhaenge : [], mail: (t.mail && typeof t.mail === "object") ? t.mail : null,
   }));
   innotechTodosForProject(p).forEach((t, i) => {
     if (t.status === "Info" || t.status === "Festlegung") return; // reine Information, keine Aufgabe
@@ -6762,6 +6870,16 @@ function vgCard(p, i) {
     <div class="vg-ct">${escapeHtml(i.titel)}</div>
     ${i.ref ? `<div class="vg-ref">${escapeHtml(i.ref)}</div>` : ""}
     <div class="vg-foot">${vgDateHtml(i)}<span class="vg-sp"></span>${i.link ? `<span title="Verweis auf Original-Ordner">🔗</span>` : ""}${i.mail ? `<span title="Mail abgelegt – Antworten im Detail">✉</span>` : ""}<span class="vg-ini" style="background:${iniFarbe}" title="${escapeHtml(iniTitel)}">${escapeHtml(ini)}</span></div>`;
+  // Erledigte Eingänge/ToDos: Archivieren (📦) bzw. aus dem Archiv zurückholen (↩) direkt auf der Karte
+  if (!i.readOnly && i.status === "erledigt") {
+    const ab = document.createElement("button");
+    ab.type = "button";
+    ab.className = "vg-arch-btn";
+    ab.textContent = i.archiviert ? "↩" : "📦";
+    ab.title = i.archiviert ? "Aus dem Archiv zurückholen" : "Archivieren (aus der Erledigt-Spalte ausblenden)";
+    ab.addEventListener("click", e => { e.stopPropagation(); vgSetArchiv(p, i, !i.archiviert); });
+    card.querySelector(".vg-card-row").appendChild(ab);
+  }
   if (!i.readOnly) {
     card.draggable = true;
     card.addEventListener("dragstart", e => { card.classList.add("dragging"); e.dataTransfer.setData("text/plain", i.key); e.dataTransfer.effectAllowed = "move"; });
@@ -6803,11 +6921,39 @@ async function vgSetStatus(p, i, neu) {
   if (i.status === neu) return;
   if (i.kind === "todo") {
     if (!VG_STATUS_ZU_TODO[neu]) { showVgToast("ToDos kennen nur „ToDo“, „In Arbeit“ und „Erledigt“."); return; }
-    await vgMutate(() => updateOwnTodo(i.id, p._id, { status: VG_STATUS_ZU_TODO[neu] }));
+    // Wird ein archiviertes ToDo wieder geöffnet, verlässt es zugleich das Archiv
+    const felder = { status: VG_STATUS_ZU_TODO[neu] };
+    if (i.archiviert && neu !== "erledigt") { felder.archiviert = false; felder.archiviert_am = null; }
+    await vgMutate(() => updateOwnTodo(i.id, p._id, felder));
   } else {
     const pos = (EINGANG[p._id] || []).filter(e => e.ampel === neu).length;
-    await vgMutate(() => updateEingangAmpel(i.id, p._id, neu, pos));
+    await vgMutate(async () => {
+      await updateEingangAmpel(i.id, p._id, neu, pos);
+      if (i.archiviert && neu !== "erledigt") await updateEingangArchiv(i.id, p._id, false);
+    });
   }
+}
+// Archivieren / Zurückholen erledigter Karten. Eingänge: vorhandene Spalten archiviert/archiviert_am
+// in projekt_eingang; ToDos: gleichnamige Spalten in projekt_todos (Status bleibt "erledigt", damit
+// das Themenboard, das nur offen/erledigt kennt, unverändert funktioniert).
+async function vgArchivEinzeln(p, i, archiviert) {
+  if (i.kind === "todo") {
+    await updateOwnTodo(i.id, p._id, { archiviert: !!archiviert, archiviert_am: archiviert ? new Date().toISOString() : null });
+  } else {
+    await updateEingangArchiv(i.id, p._id, archiviert);
+  }
+}
+async function vgSetArchiv(p, i, archiviert) {
+  if (i.readOnly || i.status !== "erledigt") return;
+  await vgMutate(() => vgArchivEinzeln(p, i, archiviert));
+  showVgToast(archiviert ? "Archiviert – sichtbar über „Archiv anzeigen“." : "Aus dem Archiv zurückgeholt.");
+}
+async function vgArchivAlleErledigten(p, items) {
+  const ziel = items.filter(i => !i.readOnly && i.status === "erledigt" && !i.archiviert);
+  if (!ziel.length) return;
+  if (!confirm(ziel.length + (ziel.length === 1 ? " erledigte Karte" : " erledigte Karten") + " archivieren?\nSie bleiben erhalten und sind über „Archiv anzeigen“ jederzeit wieder sichtbar.")) return;
+  await vgMutate(async () => { for (const i of ziel) await vgArchivEinzeln(p, i, true); });
+  showVgToast(ziel.length + " archiviert.");
 }
 async function vgSetFelder(p, i, felder) {
   if (i.readOnly) return;
@@ -6901,7 +7047,7 @@ function buildVorgaengeBlock(p) {
   qText.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); erfassen(); } });
 
   // Filter
-  const hatArchiv = (EINGANG[p._id] || []).some(e => e.archiviert);
+  const hatArchiv = (EINGANG[p._id] || []).some(e => e.archiviert) || (TODOS[p._id] || []).some(t => t.archiviert);
   const filters = document.createElement("div");
   filters.className = "vg-filters";
   filters.innerHTML = `<select class="vg-f-quelle" aria-label="Herkunft"><option value="alle">Alle Herkünfte</option><option value="eingang">📥 Eingänge</option><option value="todo">✅ ToDos</option><option value="protokoll">📄 Protokoll</option></select>
@@ -6934,6 +7080,18 @@ function buildVorgaengeBlock(p) {
       col.className = "vg-col";
       col.dataset.s = s.key;
       col.innerHTML = `<div class="vg-col-h"><i style="background:${s.color}"></i>${s.label}<span class="vg-col-n">${items.length}</span></div>`;
+      if (s.key === "erledigt") {
+        const offenArch = items.filter(i => !i.readOnly && !i.archiviert);
+        if (offenArch.length) {
+          const allBtn = document.createElement("button");
+          allBtn.type = "button";
+          allBtn.className = "vg-arch-all";
+          allBtn.textContent = "📦 Alle";
+          allBtn.title = "Alle hier angezeigten erledigten Karten archivieren (" + offenArch.length + ")";
+          allBtn.addEventListener("click", e => { e.stopPropagation(); vgArchivAlleErledigten(p, offenArch); });
+          col.querySelector(".vg-col-h").appendChild(allBtn);
+        }
+      }
       const cb = document.createElement("div");
       cb.className = "vg-col-b";
       if (!items.length) cb.innerHTML = `<div class="vg-empty">Karte hierher ziehen</div>`;
@@ -7188,10 +7346,10 @@ function vgRenderDrawer() {
   const df = document.createElement("div");
   df.className = "vg-df";
   if (!ro) {
-    if (i.kind === "eingang" && i.status === "erledigt") {
+    if (i.status === "erledigt") {
       const ab = document.createElement("button");
-      ab.type = "button"; ab.className = "vg-btn"; ab.textContent = i.archiviert ? "Aus Archiv zurückholen" : "Archivieren";
-      ab.addEventListener("click", () => vgMutate(() => updateEingangArchiv(i.id, p._id, !i.archiviert)));
+      ab.type = "button"; ab.className = "vg-btn"; ab.textContent = i.archiviert ? "Aus Archiv zurückholen" : "📦 Archivieren";
+      ab.addEventListener("click", () => vgSetArchiv(p, i, !i.archiviert));
       df.appendChild(ab);
     }
     const del = document.createElement("button");
@@ -7221,9 +7379,148 @@ function vgRenderDrawer() {
 
 
 
+// ---------- Automatische Aktualisierung ----------
+// Lädt die Daten jede Minute (nur bei sichtbarem Tab) und sofort beim Zurückkehren in den Tab neu,
+// damit Änderungen anderer Personen bzw. aus Themenboard/Protokoll-App ohne F5 erscheinen.
+// Schutzregeln: (1) nie während jemand bearbeitet (offenes Formular/Detailansicht, Fokus in einem
+// Eingabefeld, Ziehen einer Karte, laufender Speichervorgang) - dann wird nachgeholt, sobald frei;
+// (2) schlägt beim Nachladen etwas fehl (Netzwerk), bleibt der bisherige Stand stehen statt Lücken
+// anzuzeigen; (3) gezeichnet wird nur, wenn sich wirklich etwas geändert hat (kein Flackern), und
+// Aufklapp-/Filterzustand sowie Scrollpositionen bleiben erhalten.
+const AUTO_REFRESH = {
+  intervalMs: 60000, last: 0, sig: "", running: false, pendingWrites: 0, writesSeen: 0,
+  failures: 0, waiting: false, error: false,
+};
+function autoTrackFetch() {
+  const orig = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    const supa = url.startsWith(SUPABASE_URL);
+    // Als Schreibvorgang zählen nur Änderungen an Tabellen - Lese-RPCs (POST /rpc/…) und Anmeldung nicht
+    const write = supa && method !== "GET" && method !== "HEAD" && url.includes("/rest/v1/") && !url.includes("/rest/v1/rpc/");
+    if (write) { AUTO_REFRESH.pendingWrites++; AUTO_REFRESH.writesSeen++; }
+    try {
+      const r = await orig(input, init);
+      if (supa && !write && r.status >= 500) AUTO_REFRESH.failures++;
+      return r;
+    } catch (err) {
+      if (supa) AUTO_REFRESH.failures++;
+      throw err;
+    } finally {
+      if (write) AUTO_REFRESH.pendingWrites--;
+    }
+  };
+}
+function autoBusy() {
+  if (AUTO_REFRESH.pendingWrites > 0) return true;
+  if (editingId !== null || PROJEKT_EINGANG_CTX.editingId !== null || VG_OPEN) return true;
+  const a = document.activeElement;
+  if (a && a !== document.body && a.matches && a.matches('input, textarea, select, [contenteditable="true"], [contenteditable=""]')) return true;
+  const sichtbar = el => el.getClientRects().length > 0;
+  return [...document.querySelectorAll(".eingang-form, .ap-form, .edit-form, .gf-edit-block, .gf-login-box, .dragging, .vg-drawer.on")].some(sichtbar);
+}
+function autoDataSignature() {
+  try {
+    return JSON.stringify([DATA, TODOS, EINGANG, ANSPRECHPARTNER, TERMINPLAN, KONTAKTE_BY_ID, TOOLSTATS, ORDNER,
+      PROTOKOLLE.map(p => p.id + "|" + p.updated_at)]);
+  } catch (e) { return String(Date.now()); }
+}
+function autoSnapshot() {
+  const copy = o => Object.assign({}, o);
+  return { DATA, PROTOKOLLE, ORDNER, KONTAKTE_BY_ID, TERMINPLAN: copy(TERMINPLAN), EINGANG: copy(EINGANG), TODOS: copy(TODOS),
+    ANSPRECHPARTNER: copy(ANSPRECHPARTNER), TOOLSTATS: copy(TOOLSTATS) };
+}
+function autoRestore(s) {
+  DATA = s.DATA; PROTOKOLLE = s.PROTOKOLLE; ORDNER = s.ORDNER; KONTAKTE_BY_ID = s.KONTAKTE_BY_ID;
+  [[TERMINPLAN, s.TERMINPLAN], [EINGANG, s.EINGANG], [TODOS, s.TODOS], [ANSPRECHPARTNER, s.ANSPRECHPARTNER]].forEach(([c, v]) => { clearCache(c); Object.assign(c, v); });
+  Object.assign(TOOLSTATS, s.TOOLSTATS);
+}
+function autoRenderMeta() {
+  const el = document.getElementById("generated-meta");
+  if (!el) return;
+  const zeit = AUTO_REFRESH.last ? new Date(AUTO_REFRESH.last).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) : "–";
+  let zusatz = " · aktualisiert sich jede Minute";
+  if (AUTO_REFRESH.error) zusatz = " · letzte Aktualisierung fehlgeschlagen, neuer Versuch folgt";
+  else if (AUTO_REFRESH.waiting) zusatz = " · Aktualisierung wartet, bis die Bearbeitung abgeschlossen ist";
+  el.textContent = "Live aus Supabase · " + DATA.length + " Projekte · Stand " + zeit + " Uhr" + zusatz;
+  const btn = document.getElementById("auto-refresh-btn");
+  if (btn) btn.disabled = AUTO_REFRESH.running;
+}
+async function autoRefresh(manuell = false) {
+  if (AUTO_REFRESH.running) return;
+  if (!manuell && document.hidden) return;
+  if (autoBusy()) {
+    AUTO_REFRESH.waiting = true;
+    autoRenderMeta();
+    if (manuell) showVgToast("Bitte zuerst die laufende Bearbeitung abschließen.");
+    return;
+  }
+  AUTO_REFRESH.running = true;
+  AUTO_REFRESH.waiting = false;
+  autoRenderMeta();
+  const snap = autoSnapshot();
+  const fehlerVorher = AUTO_REFRESH.failures, schreibVorher = AUTO_REFRESH.writesSeen;
+  let ok = false;
+  try {
+    await fetchAllData();
+    ok = AUTO_REFRESH.failures === fehlerVorher;
+  } catch (err) { ok = false; }
+  AUTO_REFRESH.running = false;
+  if (!ok) {
+    autoRestore(snap);
+    AUTO_REFRESH.error = true;
+    autoRenderMeta();
+    return;
+  }
+  AUTO_REFRESH.error = false;
+  AUTO_REFRESH.last = Date.now();
+  // Hat jemand hier während des Nachladens gespeichert, könnte der geladene Stand älter sein:
+  // dann gleich noch einmal laden (sobald frei), damit die eigene Änderung sicher drin ist.
+  const nochmal = AUTO_REFRESH.writesSeen !== schreibVorher;
+  const sig = autoDataSignature();
+  if (sig !== AUTO_REFRESH.sig && !autoBusy()) {
+    AUTO_REFRESH.sig = sig;
+    const scrollY = window.scrollY;
+    const sel = ".vg-board, .excel-scroll, .mp-timeline, .gantt-wrap";
+    const pos = [...document.querySelectorAll(sel)].map(el => [el.scrollLeft, el.scrollTop]);
+    renderAll();
+    document.querySelectorAll(sel).forEach((el, k) => { if (pos[k]) { el.scrollLeft = pos[k][0]; el.scrollTop = pos[k][1]; } });
+    window.scrollTo(window.scrollX, scrollY);
+    if (typeof tlMeasure === "function" && TL.min) tlMeasure(false);
+  } else if (sig !== AUTO_REFRESH.sig) {
+    AUTO_REFRESH.waiting = true; // inzwischen wird bearbeitet - Zeichnen beim nächsten freien Takt
+  }
+  autoRenderMeta();
+  if (nochmal) setTimeout(() => autoRefresh(), 1500);
+}
+function setupAutoRefresh() {
+  autoTrackFetch();
+  const meta = document.getElementById("generated-meta");
+  if (meta && !document.getElementById("auto-refresh-btn")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "auto-refresh-btn";
+    btn.className = "auto-refresh-btn";
+    btn.textContent = "↻ jetzt aktualisieren";
+    btn.title = "Daten sofort neu laden";
+    btn.addEventListener("click", () => autoRefresh(true));
+    meta.insertAdjacentElement("afterend", btn);
+  }
+  // Jede Minute; zusätzlich alle 10 s prüfen, ob eine wegen Bearbeitung verschobene Aktualisierung
+  // jetzt nachgeholt werden kann.
+  setInterval(() => {
+    if (!AUTO_REFRESH.last) return; // erster Ladevorgang läuft noch
+    const faellig = Date.now() - AUTO_REFRESH.last >= AUTO_REFRESH.intervalMs;
+    if (faellig || (AUTO_REFRESH.waiting && !autoBusy())) autoRefresh();
+  }, 10000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && AUTO_REFRESH.last && Date.now() - AUTO_REFRESH.last > 15000) autoRefresh();
+  });
+}
+
 function renderAll() {
-  document.getElementById("generated-meta").textContent =
-    "Live aus Supabase · " + DATA.length + " Projekte · zuletzt aktualisiert " + new Date().toLocaleString("de-DE");
+  autoRenderMeta();
   renderKPIs();
   renderPhaseChart();
   renderTable(); // rendert am Ende auch Angebote-Fristen und den Zeitstrahl mit
@@ -7240,6 +7537,7 @@ setupProjToolbar();
 setupTimeline();
 updateProjToolbar();
 setupGF();
+setupAutoRefresh();
 loadData();
 
 </script>
