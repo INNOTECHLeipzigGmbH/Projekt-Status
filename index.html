@@ -250,6 +250,8 @@ safe-buffer/index.js:
   .chip-critical .chip-dot { background: var(--status-critical); }
   .chip-muted { color: var(--text-muted); }
   .chip-muted .chip-dot { background: var(--baseline); }
+  .chip.ga-status-chip { background: color-mix(in srgb, var(--ga-c) 14%, transparent); border-color: color-mix(in srgb, var(--ga-c) 45%, transparent); color: var(--text-primary); }
+  .chip.ga-status-chip .chip-dot { background: var(--ga-c); }
 
   .lph-badge {
     display: inline-flex; align-items: center; justify-content: center;
@@ -1308,13 +1310,20 @@ const TODOS_REST = `${SUPABASE_URL}/rest/v1/projekt_todos`;
 // startet als Angebot (data.ist_angebot = true, vor "LPH 0") und wird bei Zuschlag zum normalen
 // Projekt (ist_angebot = false, aktuelle_lph = 0) - gleiche id, gleiche Tabellen, keine doppelte
 // Datenhaltung. ANGEBOT_STATUS_OPTIONS beschreibt nur noch den Status während der Angebotsphase.
+// Seit 02.12.2026 sind das genau die Phasen des GF-Angebots-Boards (gleiche Schlüssel, Namen,
+// Farben; GA_PHASEN wird daraus gebildet). Status im Projekt und Phase des verknüpften
+// Board-Vorgangs werden gegenseitig abgeglichen (siehe gaSyncMitProjekten).
 const ANGEBOT_STATUS_OPTIONS = [
-  { value: "in_arbeit", label: "In Arbeit" },
-  { value: "versendet", label: "Versendet" },
-  { value: "rueckmeldung_ausstehend", label: "Rückmeldung ausstehend" },
-  { value: "gewonnen", label: "Gewonnen" },
-  { value: "verloren", label: "Verloren" },
+  { value: "anfrage", label: "Angebotsabfrage", color: "#888780" },
+  { value: "angebot", label: "Angebot", color: "#0BA1E2" },
+  { value: "verhandlung", label: "Verhandlung", color: "#C98A12" },
+  { value: "bestellung", label: "Bestellung", color: "#2E8B4F" },
+  { value: "verloren", label: "Abgesagt / verloren", color: "#C1443B" },
 ];
+// Alte Statuswerte (vor dem Abgleich mit dem Board) -> neue Phase (wie beim Board-Import)
+const ANGEBOT_STATUS_ALT = { in_arbeit: "angebot", versendet: "angebot", rueckmeldung_ausstehend: "angebot", gewonnen: "bestellung", verloren: "verloren" };
+function angebotStatusIstNeu(status) { return ANGEBOT_STATUS_OPTIONS.some(o => o.value === status); }
+function angebotStatusNorm(status) { return angebotStatusIstNeu(status) ? status : (ANGEBOT_STATUS_ALT[status] || "anfrage"); }
 const HEADERS = {
   apikey: SUPABASE_KEY,
   Authorization: `Bearer ${SUPABASE_KEY}`,
@@ -3766,7 +3775,7 @@ async function createProject(name, { isAngebot = false } = {}) {
     kg400koord: null, baubeginn: null, kickoff_bau: null, bauende: null,
     projektbeginn: null, projektende: null,
     notizen: null, partner_liste: [],
-    ist_angebot: isAngebot, angebot_status: isAngebot ? "in_arbeit" : null, angebotsdatum: null, frist: null,
+    ist_angebot: isAngebot, angebot_status: isAngebot ? "anfrage" : null, angebotsdatum: null, frist: null,
     _flagged_blue: [], _flagged_red: [],
   };
   const res = await fetch(REST, {
@@ -3778,20 +3787,34 @@ async function createProject(name, { isAngebot = false } = {}) {
   return { ...payload, _id: id };
 }
 
+// Status-Pille in Board-Optik (gleiche Farbe/Bezeichnung wie die Spalte im GF-Angebots-Board)
 function angebotStatusChip(status) {
-  const opt = ANGEBOT_STATUS_OPTIONS.find(o => o.value === status);
-  const label = opt ? opt.label : "– kein Status –";
-  const clsByStatus = {
-    in_arbeit: "chip-warning",
-    versendet: "chip-muted",
-    rueckmeldung_ausstehend: "chip-warning",
-    gewonnen: "chip-good",
-    verloren: "chip-critical",
-  };
+  const opt = ANGEBOT_STATUS_OPTIONS.find(o => o.value === angebotStatusNorm(status));
   const span = document.createElement("span");
-  span.className = "chip " + (clsByStatus[status] || "chip-muted");
-  span.innerHTML = `<span class="chip-dot"></span>${label}`;
+  span.className = "chip ga-status-chip";
+  span.style.setProperty("--ga-c", opt.color);
+  span.innerHTML = `<span class="chip-dot"></span>${opt.label}`;
   return span;
+}
+
+// Setzt nur den Angebotsstatus eines Projekts (frisch gelesener Datensatz, damit parallele
+// Änderungen anderer an diesem Projekt nicht überschrieben werden).
+async function setProjektAngebotStatus(p, status) {
+  const now = new Date().toISOString();
+  const r = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}&select=data`, { headers: HEADERS });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const [row] = await r.json();
+  if (!row) throw new Error("Projekt nicht gefunden");
+  const data = { ...row.data, angebot_status: status, angebot_status_at: now };
+  const res = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}`, {
+    method: "PATCH",
+    headers: { ...HEADERS, Prefer: "return=minimal" },
+    body: JSON.stringify({ data, updated_at: now }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  p.angebot_status = status;
+  p.angebot_status_at = now;
+  p._updated_at = now;
 }
 
 // ---------- KPI tiles ----------
@@ -4364,7 +4387,7 @@ function buildEditForm(p) {
     statusWrap.innerHTML = "<span>Angebotsstatus</span>";
     const statusSelect = document.createElement("select");
     statusSelect.dataset.key = "angebot_status";
-    statusSelect.innerHTML = ANGEBOT_STATUS_OPTIONS.map(o => `<option value="${o.value}"${p.angebot_status===o.value?' selected':''}>${o.label}</option>`).join("");
+    statusSelect.innerHTML = ANGEBOT_STATUS_OPTIONS.map(o => `<option value="${o.value}"${angebotStatusNorm(p.angebot_status)===o.value?' selected':''}>${o.label}</option>`).join("");
     statusWrap.appendChild(statusSelect);
     aGrid.appendChild(statusWrap);
 
@@ -5421,23 +5444,22 @@ function renderTable() {
       <td class="col-be">${fmtDate(p.bauende) || '<span class="empty-dash">–</span>'}</td>
       <td class="col-offen">${gaps.length ? `<span class="count-badge">${gaps.length}</span>` : '<span class="empty-dash">–</span>'}</td>
     `;
+    // Zellen über ihre Klasse ansprechen (nicht per Position - die verschob sich mit "PL Zeichnung").
+    const lphTd = main.querySelector("td.col-lph");
     if (p.ist_angebot) {
-      const badge = document.createElement("span");
-      badge.className = "lph-badge beratung";
-      badge.textContent = "Angebot";
-      badge.style.marginRight = "4px";
-      main.children[4].appendChild(badge);
-      main.children[4].appendChild(angebotStatusChip(p.angebot_status));
+      // Nur die Phasen-Pille (wie im GF-Angebots-Board) - die Zeile steht ohnehin im Angebots-Block.
+      lphTd.appendChild(angebotStatusChip(p.angebot_status));
     } else {
-      main.children[4].appendChild(lphBadge(p.aktuelle_lph));
+      lphTd.appendChild(lphBadge(p.aktuelle_lph));
     }
     // Angebotswert/Auftragswert-Spalte: ausschließlich für angemeldete Geschäftsführung sichtbar.
     // Ohne Login bleibt die Zelle komplett leer (kein Schloss-Symbol/Platzhalter).
+    const wertTd = main.querySelector("td.col-angebotswert");
     if (gfSession) {
       const gf = GF_PROJEKT_NOTIZEN[p._id] || {};
-      main.children[6].innerHTML = fmtEUR(computeWertSumme(gf.auftragswert, gf.partner_werte));
+      wertTd.innerHTML = fmtEUR(computeWertSumme(gf.auftragswert, gf.partner_werte));
     } else {
-      main.children[6].innerHTML = "";
+      wertTd.innerHTML = "";
     }
     const apTd = buildApAvatarStackCell(p);
     apTd.classList.add("col-ap");
@@ -5484,14 +5506,20 @@ function renderTable() {
             if (action === "convert-to-projekt") {
               readData.ist_angebot = false;
               readData.aktuelle_lph = 0;
-              readData.angebot_status = "gewonnen";
+              readData.angebot_status = "bestellung";
             } else if (action === "revert-to-angebot") {
               readData.ist_angebot = true;
               readData.aktuelle_lph = null;
-              readData.angebot_status = "in_arbeit";
+              readData.angebot_status = "angebot";
             }
+            // Status geändert? Zeitstempel für den Abgleich mit dem GF-Angebots-Board setzen.
+            const statusNeu = !!readData.angebot_status && angebotStatusNorm(readData.angebot_status) !== angebotStatusNorm(p.angebot_status);
+            if (statusNeu) readData.angebot_status_at = new Date().toISOString();
             const updated = await saveProject(p._id, readData);
             DATA[idx] = { ...updated, _id: p._id, _updated_at: new Date().toISOString() };
+            if (statusNeu && gfSession) {
+              try { await gaPhaseAusProjekt(DATA[idx]); } catch (err) { console.error("Angebots-Board-Abgleich:", err); }
+            }
             if (gfSession) {
               await saveGFProjektNotiz(p._id, readGFEditForm(form));
             }
@@ -6701,13 +6729,8 @@ function renderGFThemenSection() {
 // Ein Vorgang = eine Angebotsabfrage, die über Angebot und Verhandlung bis zur Bestellung (oder
 // Absage) verfolgt wird. projekt_id verknüpft optional mit einem Datensatz der Projektübersicht
 // (Angebot vor LPH 0 oder Nachtrag/Zusatzleistung eines laufenden Projekts).
-const GA_PHASEN = [
-  { key: "anfrage", label: "Angebotsabfrage", color: "#888780" },
-  { key: "angebot", label: "Angebot", color: "#0BA1E2" },
-  { key: "verhandlung", label: "Verhandlung", color: "#C98A12" },
-  { key: "bestellung", label: "Bestellung", color: "#2E8B4F" },
-];
-const GA_VERLOREN = { key: "verloren", label: "Abgesagt / verloren", color: "#C1443B" };
+const GA_PHASEN = ANGEBOT_STATUS_OPTIONS.filter(o => o.value !== "verloren").map(o => ({ key: o.value, label: o.label, color: o.color }));
+const GA_VERLOREN = (o => ({ key: o.value, label: o.label, color: o.color }))(ANGEBOT_STATUS_OPTIONS.find(o => o.value === "verloren"));
 const GA_ARTEN = { angebot: "Angebot", nachtrag: "Nachtrag", zusatz: "Zusatzleistung", rahmen: "Rahmenvertrag/Abruf" };
 const GA_ABSAGEGRUENDE = ["", "Preis", "Termin/Kapazität", "Wettbewerber", "Kein Bedarf / Projekt gestoppt", "Eigene Absage (No-Go)", "Sonstiges"];
 let GF_ANGEBOTE = [];
@@ -6768,7 +6791,55 @@ async function gaSetPhase(item, phase) {
   renderGFAngebote();
   try { await gaSave(item, false); }
   catch (err) { Object.assign(item, alt); renderGFAngebote(); alert("Speichern fehlgeschlagen: " + err.message); return; }
+  await gaPhaseInsProjekt(item);
   if (phase === "verloren" && !item.absagegrund) gaOpenModal(item._id);
+}
+
+// ---- Abgleich Board-Phase <-> Angebotsstatus der Projektübersicht ----
+// Gilt für Vorgänge der Art "Angebot", die mit einem Projekt verknüpft sind (Nachträge laufender
+// Projekte bleiben außen vor). Die Projektübersicht ist für alle sichtbar, das Board nur für GF:
+// Ändert jemand ohne GF-Anmeldung den Status im Projekt, zieht das Board beim nächsten GF-Laden nach.
+function gaIstProjektAngebot(a) {
+  const p = gaProjekt(a.projekt_id);
+  return p && (a.art || "angebot") === "angebot" ? p : null;
+}
+async function gaPhaseInsProjekt(item) {
+  const p = gaIstProjektAngebot(item);
+  const ph = item.phase || "anfrage";
+  if (!p || p.angebot_status === ph) return;
+  try { await setProjektAngebotStatus(p, ph); renderTable(); }
+  catch (err) { console.error("Projektstatus konnte nicht angeglichen werden:", err); }
+}
+async function gaPhaseAusProjekt(p) {
+  const st = angebotStatusNorm(p.angebot_status);
+  for (const a of GF_ANGEBOTE.filter(x => x.projekt_id === p._id && (x.art || "angebot") === "angebot")) {
+    if ((a.phase || "anfrage") === st) continue;
+    a.phase = st;
+    const heute = new Date().toISOString().slice(0, 10);
+    if ((st === "bestellung" || st === "verloren") && !a.abschluss) a.abschluss = heute;
+    if (st === "bestellung" && !a.bestelldatum) a.bestelldatum = heute;
+    if (st !== "bestellung" && st !== "verloren") a.abschluss = "";
+    await gaSave(a, false);
+  }
+}
+// Beim Laden (GF angemeldet): der neuere Stand gewinnt. Alte Statuswerte im Projekt (vor dem
+// Abgleich) oder ein Status ohne Zeitstempel gelten als älter als die Board-Phase.
+async function gaSyncMitProjekten() {
+  const jeProjekt = {};
+  GF_ANGEBOTE.forEach(a => {
+    if (!gaIstProjektAngebot(a)) return;
+    const alt = jeProjekt[a.projekt_id];
+    if (!alt || (a._updated_at || "") > (alt._updated_at || "")) jeProjekt[a.projekt_id] = a;
+  });
+  for (const a of Object.values(jeProjekt)) {
+    const p = gaProjekt(a.projekt_id);
+    const projektNeuer = angebotStatusIstNeu(p.angebot_status) && p.angebot_status_at
+      && new Date(p.angebot_status_at) > new Date(a._updated_at || 0);
+    try {
+      if (projektNeuer) await gaPhaseAusProjekt(p);
+      else if (p.angebot_status !== (a.phase || "anfrage")) await setProjektAngebotStatus(p, a.phase || "anfrage");
+    } catch (err) { console.error("Angebots-Abgleich fehlgeschlagen:", p._id, err); }
+  }
 }
 
 function gaBadges(a) {
@@ -6869,10 +6940,10 @@ function renderGFAngebote() {
     imp.disabled = true;
     try {
       for (const p of ohneVorgang) {
-        const st = p.angebot_status || "in_arbeit";
+        const st = p.angebot_status || "anfrage";
         const item = { _id: gaNewId(), projekt_id: p._id, titel: p.projekt || "", kunde: p.auftraggeber || "", art: "angebot",
-          phase: st === "gewonnen" ? "bestellung" : st === "verloren" ? "verloren" : "angebot",
-          versanddatum: (st === "versendet" || st === "rueckmeldung_ausstehend") ? (p.angebotsdatum || "") : "",
+          phase: angebotStatusNorm(st),
+          versanddatum: ["versendet", "rueckmeldung_ausstehend", "angebot", "verhandlung"].includes(st) ? (p.angebotsdatum || "") : "",
           abgabefrist: p.frist || "", verantwortlich: p.pl_innotech || "", wert: (GF_PROJEKT_NOTIZEN[p._id] || {}).auftragswert ?? "",
           erstellt: new Date().toISOString().slice(0, 10) };
         await gaSave(item, true);
@@ -6996,6 +7067,7 @@ function gaOpenModal(id, preset) {
       await gaSave(a, isNew);
       if (isNew) GF_ANGEBOTE.push(a); else Object.assign(orig, a);
       close();
+      await gaPhaseInsProjekt(isNew ? a : orig);
       gaRerenderAll();
     } catch (err) { alert("Speichern fehlgeschlagen: " + err.message); }
   });
@@ -7048,6 +7120,7 @@ async function gfRefreshAndRender() {
   gfLoading = true;
   renderGFThemenSection();
   await Promise.all([gfLoadThemen(), gfLoadProjektNotizen(), gfLoadAngebote()]);
+  await gaSyncMitProjekten();
   gfLoading = false;
   renderGFThemenSection();
   renderTable(); // Projektzeilen (inkl. Angebotsphase) zeigen jetzt ggf. zusätzliche GF-Blöcke
