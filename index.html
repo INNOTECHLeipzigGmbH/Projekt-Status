@@ -653,6 +653,62 @@ safe-buffer/index.js:
   .gf-board .gf-thema-meta { grid-template-columns: 1fr; }
   .gf-empty { color: var(--text-muted); font-size: 13px; padding: 20px 0; text-align: center; }
 
+  /* GF-Angebots-Board (Angebotsabfrage -> Angebot -> Verhandlung -> Bestellung, Absagen separat) */
+  .ga-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+  @media (max-width: 900px) { .ga-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ga-kpi { background: var(--page-plane); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .ga-kpi-l { font-size: 11px; color: var(--text-muted); }
+  .ga-kpi-v { font-size: 19px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .ga-kpi-s { font-size: 11px; color: var(--text-muted); }
+  .ga-kpi.warn { border-color: var(--status-critical); background: color-mix(in srgb, var(--status-critical) 8%, var(--surface-1)); }
+  .ga-kpi.warn .ga-kpi-v, .ga-kpi.warn .ga-kpi-l { color: var(--status-critical); }
+  .ga-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; font-size: 12px; color: var(--text-secondary); }
+  .ga-toolbar select, .ga-toolbar input { font: inherit; font-size: 12px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  .ga-hint { background: var(--series-1-light); border: 1px solid var(--series-1); color: var(--series-1-dark); border-radius: 6px; padding: 6px 10px; font-size: 12px; display: flex; gap: 10px; align-items: center; }
+  .ga-hint button { font: inherit; font-size: 12px; border: 1px solid var(--series-1); background: var(--surface-1); color: var(--series-1-dark); border-radius: 5px; padding: 2px 8px; cursor: pointer; }
+  .ga-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  @media (max-width: 1000px) { .ga-board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .ga-board { grid-template-columns: 1fr; } }
+  .ga-col { background: var(--page-plane); border: 1px solid var(--border); border-top: 3px solid var(--ga-c); border-radius: 10px; padding: 8px; min-width: 0; display: flex; flex-direction: column; transition: background .15s; }
+  .ga-col.drop-hover { background: color-mix(in srgb, var(--ga-c) 12%, var(--page-plane)); }
+  .ga-col-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 4px 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-primary); }
+  .ga-col-head .ga-n { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--text-muted); background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; text-transform: none; letter-spacing: 0; }
+  .ga-col-sum { font-size: 11px; color: var(--text-muted); padding: 0 4px 8px; font-variant-numeric: tabular-nums; }
+  .ga-col-body { display: flex; flex-direction: column; gap: 8px; min-height: 60px; flex: 1; }
+  .ga-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: grab; font-size: 12px; line-height: 1.45; }
+  .ga-card:hover { border-color: var(--series-1); }
+  .ga-card.dragging { opacity: .45; }
+  .ga-card-top { display: flex; gap: 6px; align-items: baseline; }
+  .ga-card-t { font-weight: 700; font-size: 12.5px; color: var(--text-primary); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ga-card-w { font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ga-card-m { color: var(--text-muted); font-size: 11.5px; overflow-wrap: anywhere; }
+  .ga-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ga-b { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--page-plane); color: var(--text-secondary); border: 1px solid var(--border); }
+  .ga-b.red { background: color-mix(in srgb, var(--status-critical) 12%, transparent); color: var(--status-critical); border-color: transparent; }
+  .ga-b.amber { background: color-mix(in srgb, var(--status-warning) 20%, transparent); color: #8a5a00; border-color: transparent; }
+  .ga-b.green { background: color-mix(in srgb, var(--status-good) 14%, transparent); color: #0b6b0b; border-color: transparent; }
+  .ga-b.blue { background: var(--series-1-light); color: var(--series-1-dark); border-color: transparent; }
+  .ga-verloren { margin-top: 10px; border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+  .ga-verloren.drop-hover { background: color-mix(in srgb, var(--status-critical) 8%, transparent); }
+  .ga-verloren-head { display: flex; gap: 8px; align-items: center; cursor: pointer; color: var(--text-secondary); }
+  .ga-verloren-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 90px; gap: 10px; padding: 5px 0; border-top: 1px solid var(--gridline); cursor: pointer; }
+  .ga-verloren-row:hover { color: var(--series-1-dark); }
+  .ga-modal { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; width: min(760px, calc(100% - 32px)); max-height: calc(100vh - 40px); overflow: auto; padding: 18px 20px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  .ga-modal h3 { margin: 0 0 12px; font-size: 15px; }
+  .ga-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+  .ga-form .full { grid-column: 1 / -1; }
+  .ga-form .two { grid-column: span 2; }
+  @media (max-width: 640px) { .ga-form { grid-template-columns: 1fr; } .ga-form .two { grid-column: auto; } }
+  .ga-form textarea { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-1); color: var(--text-primary); min-height: 52px; resize: vertical; }
+  .ga-sep { grid-column: 1 / -1; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--series-1-dark); border-bottom: 1px solid var(--border); padding: 6px 0 3px; }
+  .ga-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; align-items: center; }
+  .ga-actions .ga-del { margin-right: auto; color: var(--status-critical); }
+  .ga-proj-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+  .ga-proj-row { display: flex; gap: 8px; align-items: center; font-size: 12px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .ga-proj-row:hover { background: color-mix(in srgb, var(--series-1) 8%, transparent); }
+  .ga-proj-row .ga-card-t { font-weight: 600; }
+  .ga-phase-pill { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; background: var(--ga-c); white-space: nowrap; }
+
   /* GF-only Zusatzinfos je Projekt (Detailansicht + Bearbeiten-Formular) */
   .detail-block.gf-block { border: 1px solid var(--series-1); border-radius: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--series-1) 7%, var(--surface-1)); }
   .detail-block.gf-block h4 { color: var(--series-1); }
@@ -1091,6 +1147,22 @@ safe-buffer/index.js:
     </div>
   </section>
 
+  <section class="gf-themen-section" id="gf-angebote-section">
+    <div class="gf-content-header" id="ga-toggle">
+      <h2>🔒 Geschäftsführung – Angebote <span class="gf-collapse-caret" id="ga-caret">▾</span></h2>
+      <div class="gf-content-actions" onclick="event.stopPropagation()">
+        <button class="btn-secondary" id="ga-add-btn" type="button">+ Angebotsabfrage</button>
+      </div>
+    </div>
+    <div class="gf-themen-body" id="ga-body">
+      <p class="section-note">Angebotsnachverfolgung von der Anfrage bis zur Bestellung – je Vorgang eine Karte, per Ziehen in die nächste Phase. Nachträge und Zusatzangebote laufender Projekte erscheinen hier ebenso und zusätzlich im jeweiligen Projekt.</p>
+      <div class="ga-kpis" id="ga-kpis"></div>
+      <div class="ga-toolbar" id="ga-toolbar"></div>
+      <div class="ga-board" id="ga-board"></div>
+      <div class="ga-verloren" id="ga-verloren"></div>
+    </div>
+  </section>
+
   <section>
     <h2>Überblick</h2>
     <div class="kpi-row" id="kpi-row"></div>
@@ -1225,6 +1297,7 @@ const REST = `${SUPABASE_URL}/rest/v1/${TABLE}`;
 const PROTO_REST = `${SUPABASE_URL}/rest/v1/protokolle`;
 const ORDNER_REST = `${SUPABASE_URL}/rest/v1/ordner`;
 const GF_REST = `${SUPABASE_URL}/rest/v1/gf_themen`;
+const GF_ANGEBOTE_REST = `${SUPABASE_URL}/rest/v1/gf_angebote`; // GF-Angebots-Board (RLS: nur angemeldete GF)
 const GF_PROJEKT_NOTIZEN_REST = `${SUPABASE_URL}/rest/v1/gf_projekt_notizen`;
 const TERMINPLAN_REST = `${SUPABASE_URL}/rest/v1/projekt_terminplan`;
 const EINGANG_REST = `${SUPABASE_URL}/rest/v1/projekt_eingang`;
@@ -5613,6 +5686,7 @@ function renderTable() {
           gfBlock.appendChild(notizEl);
         }
         cols.appendChild(gfBlock);
+        cols.appendChild(buildGaProjektBlock(p));
         const gfPartnerBlock = buildPartnerWerteDisplayBlock(p.partner_liste, gf.auftragswert, gf.partner_werte);
         gfPartnerBlock.classList.add("gf-block");
         cols.appendChild(gfPartnerBlock);
@@ -5735,6 +5809,18 @@ function computeMitarbeiterPunkte() {
       });
     });
   }
+  // Angebots-Board (GF): offene Vorgänge mit Nachfass-Termin bzw. Abgabefrist (noch nicht versendet)
+  if (gfSession && GF_ANGEBOTE.length) {
+    GF_ANGEBOTE.filter(gaIsOpen).forEach(a => {
+      const useWv = !!(a.wiedervorlage || "").trim();
+      const iso = useWv ? a.wiedervorlage : (!a.versanddatum ? a.abgabefrist : "");
+      const d = parseValidIsoDate((iso || "").trim());
+      if (!d) return;
+      parseNamesCsv(a.verantwortlich).forEach(name => {
+        add(name, { typ: "GF-Thema", gfId: a._id, projekt: "Angebot", projektId: null, text: (a.titel || "(ohne Titel)") + (a.kunde ? " – " + a.kunde : ""), gfStatus: useWv ? "Nachfassen" : "Abgabe", prio: false, overdue: d < TODAY, termin: iso, terminDate: d, createdAt: a.erstellt, neu: false });
+      });
+    });
+  }
   return perPerson;
 }
 
@@ -5749,6 +5835,7 @@ function mpOpenZiel(it) {
   mpOpenProjekt(it.projektId);
 }
 function mpOpenGf(id) {
+  if (String(id).startsWith("ang-")) { gaOpenModal(id); return; } // Angebotsvorgang (Nachfassen/Abgabe)
   expandedGfId = id;
   renderGFThemenSection();
   requestAnimationFrame(() => {
@@ -6318,6 +6405,7 @@ function renderGFThemenSection() {
   const section = document.getElementById("gf-themen-section");
   const badge = document.getElementById("gf-user-badge");
   updateGFTopbar();
+  try { renderGFAngebote(); } catch (e) { console.error("Angebots-Board:", e); }
   if (!gfSession) {
     section.classList.remove("visible");
     return;
@@ -6608,10 +6696,358 @@ function renderGFThemenSection() {
   }
 }
 
+// ---------- GF-Angebots-Board ----------
+// Eigene Tabelle gf_angebote (id, projekt_id, data jsonb) - nur für angemeldete GF lesbar (RLS).
+// Ein Vorgang = eine Angebotsabfrage, die über Angebot und Verhandlung bis zur Bestellung (oder
+// Absage) verfolgt wird. projekt_id verknüpft optional mit einem Datensatz der Projektübersicht
+// (Angebot vor LPH 0 oder Nachtrag/Zusatzleistung eines laufenden Projekts).
+const GA_PHASEN = [
+  { key: "anfrage", label: "Angebotsabfrage", color: "#888780" },
+  { key: "angebot", label: "Angebot", color: "#0BA1E2" },
+  { key: "verhandlung", label: "Verhandlung", color: "#C98A12" },
+  { key: "bestellung", label: "Bestellung", color: "#2E8B4F" },
+];
+const GA_VERLOREN = { key: "verloren", label: "Abgesagt / verloren", color: "#C1443B" };
+const GA_ARTEN = { angebot: "Angebot", nachtrag: "Nachtrag", zusatz: "Zusatzleistung", rahmen: "Rahmenvertrag/Abruf" };
+const GA_ABSAGEGRUENDE = ["", "Preis", "Termin/Kapazität", "Wettbewerber", "Kein Bedarf / Projekt gestoppt", "Eigene Absage (No-Go)", "Sonstiges"];
+let GF_ANGEBOTE = [];
+let gaFilterResp = "";
+let gaVerlorenOpen = false;
+
+function gaPhaseMeta(key) {
+  return GA_PHASEN.find(p => p.key === key) || (key === "verloren" ? GA_VERLOREN : GA_PHASEN[0]);
+}
+function gaNum(v) { const n = Number(v); return v === "" || v === null || v === undefined || isNaN(n) ? null : n; }
+function gaEURk(v) {
+  const n = gaNum(v);
+  if (n === null) return "";
+  return n >= 10000 ? Math.round(n / 1000).toLocaleString("de-DE") + " T€" : n.toLocaleString("de-DE", { maximumFractionDigits: 0 }) + " €";
+}
+function gaDate(iso) { const d = parseValidIsoDate((iso || "").trim()); return d ? d : null; }
+function gaShort(iso) { const d = gaDate(iso); return d ? d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }) : ""; }
+function gaDaysUntil(iso) { const d = gaDate(iso); return d ? Math.round((d - TODAY) / 86400000) : null; }
+function gaProjekt(id) { return id ? DATA.find(p => p._id === id) : null; }
+function gaIsOpen(a) { return ["anfrage", "angebot", "verhandlung"].includes(a.phase || "anfrage"); }
+
+async function gfLoadAngebote() {
+  if (!gfSession) { GF_ANGEBOTE = []; return; }
+  try {
+    const res = await fetch(`${GF_ANGEBOTE_REST}?select=id,projekt_id,data,updated_at`, { headers: gfHeaders() });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const rows = await res.json();
+    GF_ANGEBOTE = rows.map(r => ({ ...r.data, _id: r.id, projekt_id: r.projekt_id || "", _updated_at: r.updated_at }));
+  } catch (err) {
+    GF_ANGEBOTE = [];
+    console.error("GF-Angebote konnten nicht geladen werden:", err);
+  }
+}
+async function gaSave(item, isNew) {
+  const { _id, projekt_id, _updated_at, ...data } = item;
+  const body = { data, projekt_id: projekt_id || null, updated_at: new Date().toISOString() };
+  const res = isNew
+    ? await fetch(GF_ANGEBOTE_REST, { method: "POST", headers: { ...gfHeaders(), Prefer: "return=minimal" }, body: JSON.stringify({ id: _id, ...body }) })
+    : await fetch(`${GF_ANGEBOTE_REST}?id=eq.${encodeURIComponent(_id)}`, { method: "PATCH", headers: { ...gfHeaders(), Prefer: "return=minimal" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  item._updated_at = body.updated_at;
+}
+async function gaDelete(id) {
+  const res = await fetch(`${GF_ANGEBOTE_REST}?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: gfHeaders() });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+}
+function gaNewId() { return "ang-" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+// Phase wechseln (Ziehen oder Formular): Abschlussdatum bei Bestellung/Absage automatisch setzen.
+async function gaSetPhase(item, phase) {
+  if ((item.phase || "anfrage") === phase) return;
+  const alt = { phase: item.phase, abschluss: item.abschluss, bestelldatum: item.bestelldatum };
+  item.phase = phase;
+  const heute = new Date().toISOString().slice(0, 10);
+  if ((phase === "bestellung" || phase === "verloren") && !item.abschluss) item.abschluss = heute;
+  if (phase === "bestellung" && !item.bestelldatum) item.bestelldatum = heute;
+  if (phase !== "bestellung" && phase !== "verloren") item.abschluss = "";
+  renderGFAngebote();
+  try { await gaSave(item, false); }
+  catch (err) { Object.assign(item, alt); renderGFAngebote(); alert("Speichern fehlgeschlagen: " + err.message); return; }
+  if (phase === "verloren" && !item.absagegrund) gaOpenModal(item._id);
+}
+
+function gaBadges(a) {
+  const out = [];
+  const ph = a.phase || "anfrage";
+  if (a.art && a.art !== "angebot") out.push(`<span class="ga-b blue">${escapeHtml(GA_ARTEN[a.art] || a.art)}</span>`);
+  if (gaIsOpen(a)) {
+    const wv = gaDaysUntil(a.wiedervorlage);
+    if (wv !== null) out.push(`<span class="ga-b ${wv <= 0 ? "red" : ""}">${wv <= 0 ? "Nachfassen fällig " : "Nachfassen "}${gaShort(a.wiedervorlage)}</span>`);
+    else if (ph !== "anfrage" && a.versanddatum) out.push(`<span class="ga-b amber">kein Nachfass-Termin</span>`);
+    const af = gaDaysUntil(a.abgabefrist);
+    if (af !== null && !a.versanddatum) out.push(`<span class="ga-b ${af < 0 ? "red" : af <= 7 ? "amber" : ""}">Abgabe ${gaShort(a.abgabefrist)}</span>`);
+    const bf = gaDaysUntil(a.bindefrist);
+    if (bf !== null && a.versanddatum) out.push(`<span class="ga-b ${bf < 0 ? "red" : bf <= 14 ? "amber" : ""}">${bf < 0 ? "Bindefrist abgelaufen" : "Bindefrist " + gaShort(a.bindefrist)}</span>`);
+  }
+  if (ph === "anfrage") {
+    if (a.go === "go") out.push(`<span class="ga-b green">Go</span>`);
+    else if (a.go === "nogo") out.push(`<span class="ga-b red">No-Go</span>`);
+    else out.push(`<span class="ga-b amber">Go / No-Go offen</span>`);
+  }
+  if (ph === "bestellung") {
+    const p = gaProjekt(a.projekt_id);
+    if (p && p.ist_angebot) out.push(`<span class="ga-b amber" title="In der Projektübersicht noch als Angebot geführt">Projekt noch „Angebot“</span>`);
+    else if (!a.projekt_id) out.push(`<span class="ga-b amber">kein Projekt verknüpft</span>`);
+  }
+  return out.join("");
+}
+function gaCardInfo(a) {
+  const ph = a.phase || "anfrage";
+  if (ph === "anfrage") return a.eingang ? "Eingang " + gaShort(a.eingang) : "";
+  if (ph === "angebot") return a.versanddatum ? `Versendet ${gaShort(a.versanddatum)}${gaNum(a.wahrscheinlichkeit) !== null ? " · " + a.wahrscheinlichkeit + " %" : ""}` : "In Arbeit";
+  if (ph === "verhandlung") return [a.revision ? "Rev. " + a.revision : "", gaNum(a.wahrscheinlichkeit) !== null ? a.wahrscheinlichkeit + " %" : ""].filter(Boolean).join(" · ");
+  if (ph === "bestellung") return [a.bestellnr ? "Best.-Nr. " + a.bestellnr : "", a.bestelldatum ? "vom " + gaShort(a.bestelldatum) : ""].filter(Boolean).join(" ");
+  return "";
+}
+function gaWert(a) { return a.phase === "bestellung" && gaNum(a.auftragswert) !== null ? gaNum(a.auftragswert) : gaNum(a.wert); }
+
+function gaMakeCard(a) {
+  const card = document.createElement("div");
+  card.className = "ga-card";
+  card.draggable = true;
+  const p = gaProjekt(a.projekt_id);
+  const sub = [a.kunde, a.angebotsnr].filter(x => (x || "").trim()).join(" · ");
+  const projLine = p && (p.projekt || "") !== (a.titel || "") ? `<div class="ga-card-m">↳ ${escapeHtml(projektAnzeigename(p))}</div>` : "";
+  card.innerHTML = `<div class="ga-card-top"><span class="ga-card-t">${escapeHtml(a.titel || "(ohne Titel)")}</span><span class="ga-card-w">${gaEURk(gaWert(a))}</span></div>`
+    + (sub ? `<div class="ga-card-m">${escapeHtml(sub)}</div>` : "") + projLine
+    + `<div class="ga-card-m">${escapeHtml([gaCardInfo(a), a.verantwortlich].filter(Boolean).join(" · "))}</div>`
+    + `<div class="ga-badges">${gaBadges(a)}</div>`;
+  card.addEventListener("click", () => gaOpenModal(a._id));
+  card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/ga", a._id); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
+  card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  return card;
+}
+function gaDropTarget(el, phase) {
+  el.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("text/ga")) { e.preventDefault(); el.classList.add("drop-hover"); } });
+  el.addEventListener("dragleave", e => { if (!el.contains(e.relatedTarget)) el.classList.remove("drop-hover"); });
+  el.addEventListener("drop", e => {
+    e.preventDefault(); el.classList.remove("drop-hover");
+    const item = GF_ANGEBOTE.find(x => x._id === e.dataTransfer.getData("text/ga"));
+    if (item) gaSetPhase(item, phase);
+  });
+}
+
+function renderGFAngebote() {
+  const sec = document.getElementById("gf-angebote-section");
+  if (!sec) return;
+  if (!gfSession) { sec.classList.remove("visible"); return; }
+  sec.classList.add("visible");
+  const all = GF_ANGEBOTE;
+  const list = gaFilterResp ? all.filter(a => parseNamesCsv(a.verantwortlich).includes(gaFilterResp)) : all;
+
+  // Kennzahlen
+  const offen = list.filter(gaIsOpen);
+  const vol = offen.reduce((s, a) => s + (gaNum(a.wert) || 0), 0);
+  const gew = offen.reduce((s, a) => s + (gaNum(a.wert) || 0) * ((gaNum(a.wahrscheinlichkeit) ?? 50) / 100), 0);
+  const jahrVorher = new Date(TODAY); jahrVorher.setFullYear(jahrVorher.getFullYear() - 1);
+  const abgeschl = list.filter(a => (a.phase === "bestellung" || a.phase === "verloren") && (!gaDate(a.abschluss) || gaDate(a.abschluss) >= jahrVorher));
+  const gewonnen = abgeschl.filter(a => a.phase === "bestellung").length;
+  const quote = abgeschl.length ? Math.round(gewonnen / abgeschl.length * 100) + " %" : "–";
+  const nachf = offen.filter(a => { const d = gaDaysUntil(a.wiedervorlage); return d !== null && d <= 0; }).length;
+  const frist = offen.filter(a => { const d = gaDaysUntil(a.abgabefrist); return d !== null && d <= 7 && !a.versanddatum; }).length;
+  document.getElementById("ga-kpis").innerHTML =
+    `<div class="ga-kpi"><div class="ga-kpi-l">Offenes Volumen</div><div class="ga-kpi-v">${gaEURk(vol) || "0 €"}</div><div class="ga-kpi-s">${offen.length} offene Vorgänge</div></div>`
+    + `<div class="ga-kpi"><div class="ga-kpi-l">Gewichtet</div><div class="ga-kpi-v">${gaEURk(gew) || "0 €"}</div><div class="ga-kpi-s">Wert × Wahrscheinlichkeit</div></div>`
+    + `<div class="ga-kpi"><div class="ga-kpi-l">Trefferquote 12 Mon.</div><div class="ga-kpi-v">${quote}</div><div class="ga-kpi-s">${gewonnen} von ${abgeschl.length} entschieden</div></div>`
+    + `<div class="ga-kpi${nachf ? " warn" : ""}"><div class="ga-kpi-l">Nachfassen fällig</div><div class="ga-kpi-v">${nachf}</div><div class="ga-kpi-s">Wiedervorlage erreicht</div></div>`
+    + `<div class="ga-kpi${frist ? " warn" : ""}"><div class="ga-kpi-l">Abgabe ≤ 7 Tage</div><div class="ga-kpi-v">${frist}</div><div class="ga-kpi-s">noch nicht versendet</div></div>`;
+
+  // Werkzeugleiste: Filter Verantwortlich + Hinweis auf Angebote der Projektübersicht ohne Vorgang
+  const tb = document.getElementById("ga-toolbar");
+  const personen = [...new Set(all.flatMap(a => parseNamesCsv(a.verantwortlich)))].sort((x, y) => x.localeCompare(y, "de"));
+  const ohneVorgang = DATA.filter(p => p.ist_angebot && !all.some(a => a.projekt_id === p._id));
+  tb.innerHTML = `<label>Verantwortlich <select id="ga-filter-resp"><option value="">alle</option>${personen.map(n => `<option${n === gaFilterResp ? " selected" : ""}>${escapeHtml(n)}</option>`).join("")}</select></label>`
+    + (ohneVorgang.length ? `<span class="ga-hint">${ohneVorgang.length} Angebot${ohneVorgang.length > 1 ? "e" : ""} aus der Projektübersicht noch nicht im Board <button type="button" id="ga-import">übernehmen</button></span>` : "");
+  document.getElementById("ga-filter-resp").addEventListener("change", e => { gaFilterResp = e.target.value; renderGFAngebote(); });
+  const imp = document.getElementById("ga-import");
+  if (imp) imp.addEventListener("click", async () => {
+    imp.disabled = true;
+    try {
+      for (const p of ohneVorgang) {
+        const st = p.angebot_status || "in_arbeit";
+        const item = { _id: gaNewId(), projekt_id: p._id, titel: p.projekt || "", kunde: p.auftraggeber || "", art: "angebot",
+          phase: st === "gewonnen" ? "bestellung" : st === "verloren" ? "verloren" : "angebot",
+          versanddatum: (st === "versendet" || st === "rueckmeldung_ausstehend") ? (p.angebotsdatum || "") : "",
+          abgabefrist: p.frist || "", verantwortlich: p.pl_innotech || "", wert: (GF_PROJEKT_NOTIZEN[p._id] || {}).auftragswert ?? "",
+          erstellt: new Date().toISOString().slice(0, 10) };
+        await gaSave(item, true);
+        GF_ANGEBOTE.push(item);
+      }
+    } catch (err) { alert("Übernehmen fehlgeschlagen: " + err.message); }
+    renderGFAngebote();
+  });
+
+  // Board-Spalten
+  const board = document.getElementById("ga-board");
+  board.innerHTML = "";
+  GA_PHASEN.forEach(ph => {
+    let items = list.filter(a => (a.phase || "anfrage") === ph.key);
+    if (ph.key === "bestellung") items = items.filter(a => !gaDate(a.abschluss) || gaDate(a.abschluss) >= jahrVorher);
+    items.sort((x, y) => {
+      const k = a => a.wiedervorlage || a.abgabefrist || a.bestelldatum || "9999";
+      return ph.key === "bestellung" ? k(y).localeCompare(k(x)) : k(x).localeCompare(k(y));
+    });
+    const col = document.createElement("div");
+    col.className = "ga-col";
+    col.style.setProperty("--ga-c", ph.color);
+    const sum = items.reduce((s, a) => s + (gaWert(a) || 0), 0);
+    col.innerHTML = `<div class="ga-col-head"><span>${ph.label}</span><span class="ga-n">${items.length}</span></div><div class="ga-col-sum">${sum ? "Σ " + gaEURk(sum) : "&nbsp;"}</div>`;
+    const body = document.createElement("div");
+    body.className = "ga-col-body";
+    items.forEach(a => body.appendChild(gaMakeCard(a)));
+    col.appendChild(body);
+    gaDropTarget(col, ph.key);
+    board.appendChild(col);
+  });
+
+  // Absagen / verloren: einklappbare Liste unter dem Board (zugleich Ablagefläche)
+  const vEl = document.getElementById("ga-verloren");
+  const verl = list.filter(a => a.phase === "verloren").sort((x, y) => (y.abschluss || "").localeCompare(x.abschluss || ""));
+  vEl.innerHTML = `<div class="ga-verloren-head">${gaVerlorenOpen ? "▾" : "▸"} <span>Abgesagt / verloren (${verl.length})</span><span style="flex:1"></span><span style="color:var(--text-muted)">Karte hierher ziehen = Absage erfassen</span></div>`
+    + (gaVerlorenOpen ? verl.map(a => `<div class="ga-verloren-row" data-id="${escapeHtml(a._id)}"><span>${escapeHtml(a.titel || "(ohne Titel)")}</span><span>${escapeHtml(a.kunde || "")}</span><span>${escapeHtml(a.absagegrund || "Grund fehlt")}</span><span>${a.abschluss ? fmtDate(a.abschluss) : ""}</span></div>`).join("") || `<div class="gf-empty">Keine Absagen erfasst.</div>` : "");
+  vEl.querySelector(".ga-verloren-head").addEventListener("click", () => { gaVerlorenOpen = !gaVerlorenOpen; renderGFAngebote(); });
+  vEl.querySelectorAll(".ga-verloren-row").forEach(r => r.addEventListener("click", () => gaOpenModal(r.dataset.id)));
+  if (!vEl.dataset.dropBound) { gaDropTarget(vEl, "verloren"); vEl.dataset.dropBound = "1"; }
+}
+
+// Bearbeiten-Dialog (neu oder bestehend). preset: Vorbelegung für neue Vorgänge (z.B. projekt_id).
+function gaOpenModal(id, preset) {
+  const isNew = !id;
+  const orig = isNew ? null : GF_ANGEBOTE.find(a => a._id === id);
+  if (!isNew && !orig) return;
+  const a = isNew
+    ? { _id: gaNewId(), projekt_id: "", titel: "", art: "angebot", phase: "anfrage", go: "", eingang: new Date().toISOString().slice(0, 10), erstellt: new Date().toISOString().slice(0, 10), ...(preset || {}) }
+    : { ...orig };
+  const ov = document.createElement("div");
+  ov.className = "gf-modal-overlay";
+  const projOpts = [...DATA].sort((x, y) => (y.ist_angebot ? 1 : 0) - (x.ist_angebot ? 1 : 0) || projektAnzeigename(x).localeCompare(projektAnzeigename(y), "de"))
+    .map(p => `<option value="${escapeHtml(p._id)}"${p._id === a.projekt_id ? " selected" : ""}>${p.ist_angebot ? "📝 " : ""}${escapeHtml(projektAnzeigename(p))}</option>`).join("");
+  const sel = (name, opts, val) => `<select data-k="${name}">${opts.map(([v, l]) => `<option value="${escapeHtml(v)}"${String(val || "") === v ? " selected" : ""}>${escapeHtml(l)}</option>`).join("")}</select>`;
+  const inp = (name, label, type, cls) => `<label class="edit-field ${cls || ""}"><span>${label}</span><input type="${type || "text"}" data-k="${name}" value="${escapeHtml(a[name] ?? "")}"${type === "number" ? ' step="any"' : ""}></label>`;
+  ov.innerHTML = `<div class="ga-modal" role="dialog" aria-modal="true">
+    <h3>${isNew ? "Neuer Angebotsvorgang" : "Angebotsvorgang bearbeiten"}</h3>
+    <div class="ga-form">
+      ${inp("titel", "Titel / Leistung *", "text", "two")}
+      <label class="edit-field"><span>Phase</span>${sel("phase", [...GA_PHASEN, GA_VERLOREN].map(p => [p.key, p.label]), a.phase)}</label>
+      <label class="edit-field two"><span>Projekt (optional – für Nachträge oder Angebote der Projektübersicht)</span><select data-k="projekt_id"><option value="">– kein Projekt –</option>${projOpts}</select></label>
+      <label class="edit-field"><span>Art</span>${sel("art", Object.entries(GA_ARTEN), a.art)}</label>
+      ${inp("kunde", "Kunde / Auftraggeber")}${inp("ansprechpartner", "Ansprechpartner Kunde")}${inp("angebotsnr", "Angebots-Nr.")}
+      <label class="edit-field"><span>Verantwortlich</span><span data-slot="resp"></span></label>
+      <label class="edit-field"><span>Go / No-Go</span>${sel("go", [["", "offen"], ["go", "Go"], ["nogo", "No-Go"]], a.go)}</label>
+      ${inp("revision", "Revision / Stand")}
+      <div class="ga-sep">Fristen und Nachfassen</div>
+      ${inp("eingang", "Eingang Anfrage", "date")}${inp("abgabefrist", "Abgabefrist", "date")}${inp("versanddatum", "Angebot versendet am", "date")}
+      ${inp("bindefrist", "Bindefrist bis", "date")}${inp("wiedervorlage", "Nachfassen am (Wiedervorlage)", "date")}${inp("letzter_kontakt", "Letzter Kontakt", "date")}
+      <div class="ga-sep">Wert</div>
+      ${inp("wert", "Angebotswert netto (€)", "number")}${inp("wahrscheinlichkeit", "Wahrscheinlichkeit (%)", "number")}${inp("auftragswert", "Auftragswert lt. Bestellung (€)", "number")}
+      <div class="ga-sep">Abschluss</div>
+      ${inp("bestellnr", "Bestell-Nr. Kunde")}${inp("bestelldatum", "Bestelldatum", "date")}
+      <label class="edit-field"><span>Absagegrund</span>${sel("absagegrund", GA_ABSAGEGRUENDE.map(g => [g, g || "–"]), a.absagegrund)}</label>
+      ${inp("ordner", "Ordner / Link (z.B. P:\\…\\Angebote\\…)", "text", "full")}
+      <label class="edit-field full"><span>Notiz / Verlauf</span><textarea data-k="notiz">${escapeHtml(a.notiz || "")}</textarea></label>
+    </div>
+    <div class="ga-actions">
+      ${isNew ? "" : '<button type="button" class="btn-secondary ga-del">Löschen</button>'}
+      ${a.ordner ? '<button type="button" class="btn-secondary ga-copy" title="Pfad in die Zwischenablage kopieren">Ordner kopieren</button>' : ""}
+      <button type="button" class="btn-secondary ga-cancel">Abbrechen</button>
+      <button type="button" class="btn-primary ga-ok">Speichern</button>
+    </div></div>`;
+  const respHidden = { value: a.verantwortlich || "" };
+  ov.querySelector('[data-slot="resp"]').replaceWith(buildMultiSelect(INNOTECH_MITARBEITER, respHidden.value, csv => { respHidden.value = csv; }, "– Verantwortlich –"));
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  ov.querySelector(".ga-cancel").addEventListener("click", close);
+  const copyBtn = ov.querySelector(".ga-copy");
+  if (copyBtn) copyBtn.addEventListener("click", () => { try { navigator.clipboard.writeText(a.ordner); copyBtn.textContent = "Kopiert ✓"; } catch (e) { /* ohne Zwischenablage */ } });
+  // Projekt gewählt und Titel/Kunde leer -> aus dem Projekt vorbelegen
+  ov.querySelector('[data-k="projekt_id"]').addEventListener("change", e => {
+    const p = gaProjekt(e.target.value);
+    if (!p) return;
+    const t = ov.querySelector('[data-k="titel"]'), k = ov.querySelector('[data-k="kunde"]');
+    if (!t.value.trim()) t.value = p.projekt || "";
+    if (!k.value.trim()) k.value = p.auftraggeber || "";
+    if (!p.ist_angebot) ov.querySelector('[data-k="art"]').value = "nachtrag";
+  });
+  const del = ov.querySelector(".ga-del");
+  if (del) del.addEventListener("click", async () => {
+    if (!confirm("Diesen Angebotsvorgang wirklich löschen? Das lässt sich nicht rückgängig machen.")) return;
+    try { await gaDelete(a._id); GF_ANGEBOTE = GF_ANGEBOTE.filter(x => x._id !== a._id); close(); gaRerenderAll(); }
+    catch (err) { alert("Löschen fehlgeschlagen: " + err.message); }
+  });
+  ov.querySelector(".ga-ok").addEventListener("click", async () => {
+    ov.querySelectorAll("[data-k]").forEach(el => { a[el.dataset.k] = el.value.trim(); });
+    a.verantwortlich = respHidden.value;
+    if (!a.titel) { alert("Bitte einen Titel eingeben."); return; }
+    const altPhase = isNew ? "" : (orig.phase || "anfrage");
+    if (a.phase !== altPhase) {
+      const heute = new Date().toISOString().slice(0, 10);
+      if ((a.phase === "bestellung" || a.phase === "verloren") && !a.abschluss) a.abschluss = heute;
+      if (a.phase === "bestellung" && !a.bestelldatum) a.bestelldatum = heute;
+      if (a.phase !== "bestellung" && a.phase !== "verloren") a.abschluss = "";
+    }
+    try {
+      await gaSave(a, isNew);
+      if (isNew) GF_ANGEBOTE.push(a); else Object.assign(orig, a);
+      close();
+      gaRerenderAll();
+    } catch (err) { alert("Speichern fehlgeschlagen: " + err.message); }
+  });
+  document.body.appendChild(ov);
+  ov.querySelector('[data-k="titel"]').focus();
+}
+function gaRerenderAll() {
+  renderGFAngebote();
+  if (typeof renderMitarbeiterPunkte === "function") { try { renderMitarbeiterPunkte(); } catch (e) { /* Anzeige nicht blockieren */ } }
+  if (expandedId) renderTable();
+}
+
+// Block "Angebote & Nachträge" in der Projekt-Detailansicht (nur GF)
+function buildGaProjektBlock(p) {
+  const block = document.createElement("div");
+  block.className = "detail-block gf-block";
+  const items = GF_ANGEBOTE.filter(a => a.projekt_id === p._id)
+    .sort((x, y) => (x.eingang || x.erstellt || "").localeCompare(y.eingang || y.erstellt || ""));
+  const bestellt = items.filter(a => a.phase === "bestellung").reduce((s, a) => s + (gaWert(a) || 0), 0);
+  const offenSum = items.filter(gaIsOpen).reduce((s, a) => s + (gaNum(a.wert) || 0), 0);
+  block.innerHTML = `<h4>🔒 Angebote &amp; Nachträge</h4>`
+    + `<p class="gf-block-note">${items.length ? `Beauftragt ${gaEURk(bestellt) || "0 €"} · offen ${gaEURk(offenSum) || "0 €"}` : "Noch kein Angebotsvorgang zu diesem Projekt."}</p>`;
+  const listEl = document.createElement("div");
+  listEl.className = "ga-proj-list";
+  items.forEach(a => {
+    const m = gaPhaseMeta(a.phase || "anfrage");
+    const row = document.createElement("div");
+    row.className = "ga-proj-row";
+    row.style.setProperty("--ga-c", m.color);
+    row.innerHTML = `<span class="ga-phase-pill">${escapeHtml(m.label)}</span><span class="ga-card-t">${escapeHtml(a.titel || "(ohne Titel)")}${a.art && a.art !== "angebot" ? ` <span class="ga-b blue">${escapeHtml(GA_ARTEN[a.art] || a.art)}</span>` : ""}</span><span class="ga-card-w">${gaEURk(gaWert(a))}</span>`;
+    row.title = [gaCardInfo(a), a.verantwortlich].filter(Boolean).join(" · ");
+    row.addEventListener("click", e => { e.stopPropagation(); gaOpenModal(a._id); });
+    listEl.appendChild(row);
+  });
+  block.appendChild(listEl);
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "btn-secondary";
+  add.style.marginTop = "8px";
+  add.textContent = p.ist_angebot ? "+ Angebotsvorgang" : "+ Nachtrag / Zusatzangebot";
+  add.addEventListener("click", e => {
+    e.stopPropagation();
+    gaOpenModal(null, { projekt_id: p._id, titel: p.ist_angebot ? (p.projekt || "") : "", kunde: p.auftraggeber || "", art: p.ist_angebot ? "angebot" : "nachtrag" });
+  });
+  block.appendChild(add);
+  return block;
+}
+
 async function gfRefreshAndRender() {
   gfLoading = true;
   renderGFThemenSection();
-  await Promise.all([gfLoadThemen(), gfLoadProjektNotizen()]);
+  await Promise.all([gfLoadThemen(), gfLoadProjektNotizen(), gfLoadAngebote()]);
   gfLoading = false;
   renderGFThemenSection();
   renderTable(); // Projektzeilen (inkl. Angebotsphase) zeigen jetzt ggf. zusätzliche GF-Blöcke
@@ -6646,6 +7082,7 @@ function setupGF() {
       await supabaseAuth.auth.signOut();
       gfSession = null;
       GF_THEMEN = [];
+      GF_ANGEBOTE = [];
       GF_PROJEKT_NOTIZEN = {};
       renderGFThemenSection();
       renderTable();
@@ -6695,6 +7132,13 @@ function setupGF() {
     } catch (err) {
       alert("Anlegen fehlgeschlagen: " + err.message);
     }
+  });
+
+  // Angebots-Board: Neuer Vorgang + Ein-/Ausklappen
+  document.getElementById("ga-add-btn").addEventListener("click", () => gaOpenModal(null));
+  document.getElementById("ga-toggle").addEventListener("click", () => {
+    const collapsed = document.getElementById("ga-body").classList.toggle("collapsed");
+    document.getElementById("ga-caret").textContent = collapsed ? "▸" : "▾";
   });
 
   supabaseAuth.auth.onAuthStateChange((_event, session) => {
