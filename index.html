@@ -5068,10 +5068,11 @@ const TOOL_URLS = {
   wandfreigaben: "https://innotechleipziggmbh.github.io/innotech-wandfreigaben/",
   bemusterung: "https://innotechleipziggmbh.github.io/innotech-bemusterung/",
   fragenkatalog: "https://innotechleipziggmbh.github.io/fragenkatalog/",
+  revision: "https://innotechleipziggmbh.github.io/Revisionsunterlagen-Pr-fung/",
 };
 // Die Wandfreigaben-Daten haben keinen Projektbezug in der Datenbank -> Zuordnung hier per Projektnummer.
 const WANDFREIGABEN_PROJEKTNUMMERN = ["54601"];
-const TOOLSTATS = { bem: {}, wand: null, fk: {} };
+const TOOLSTATS = { bem: {}, wand: null, fk: {}, rev: {} };
 
 async function toolGetAll(url) {
   // PostgREST liefert max. 1000 Zeilen je Anfrage -> seitenweise nachladen.
@@ -5089,6 +5090,15 @@ async function toolGetAll(url) {
 async function loadToolStats() {
   // Jede Quelle einzeln abgesichert: fällt ein Werkzeug aus, bleibt das Dashboard trotzdem benutzbar.
   await Promise.all([
+    (async () => {
+      // Revisionsunterlagen-Prüfung: Verknüpfung je Projekt in revision_pruefungen.protokoll.projekt_id
+      try {
+        const rows = await toolGetAll(`${SUPABASE_URL}/rest/v1/revision_pruefungen?select=id,archiviert,projekt_id:protokoll->>projekt_id,kpi:protokoll->kpi&protokoll->>projekt_id=not.is.null`);
+        const out = {};
+        rows.forEach(r => { if (r.projekt_id && (!out[r.projekt_id] || !r.archiviert)) out[r.projekt_id] = r; });
+        TOOLSTATS.rev = out;
+      } catch (err) { console.warn("Revisionsunterlagen-Kennzahlen:", err); }
+    })(),
     (async () => {
       try {
         const [els, rts] = await Promise.all([
@@ -5185,6 +5195,30 @@ function toolsForProject(p) {
       key: "bem", icon: "🎨", label: "Bemusterung", tag: "intern + Bauherr", url: bemUrl,
       sub: "Noch keine Bemusterung angelegt – Raumtypen und Elemente direkt im Werkzeug erfassen.", btn: "Bemusterung starten ↗",
     });
+  }
+  // Revisionsunterlagen-Prüfung (Übergabe an FM): bei Projekten in LPH 8/9 bzw. wenn schon verknüpft.
+  // Die Prüf-App öffnet bzw. verknüpft die Prüfung selbst über projekt_id (sonst "Neue Prüfung" vorbefüllt).
+  const rev = TOOLSTATS.rev[p._id];
+  if (rev || (!p.ist_angebot && typeof p.aktuelle_lph === "number" && p.aktuelle_lph >= 8)) {
+    const revUrl = TOOL_URLS.revision + `?projekt_id=${encodeURIComponent(p._id)}` + (nr ? `&projektnummer=${encodeURIComponent(nr)}` : "");
+    const k = rev && rev.kpi;
+    if (rev) {
+      const t = { key: "rev", icon: "📑", label: "Revisionsunterlagen", tag: "Übergabe FM", url: revUrl, btn: "Öffnen ↗" };
+      if (k && k.gesamt) {
+        const offen = k.gesamt - (k.geprueft || 0);
+        Object.assign(t, {
+          count: `${k.geprueft || 0}/${k.gesamt}`, ampel: k.ueberfaellig ? "crit" : (offen ? "warn" : "good"),
+          big: String(k.geprueft || 0), bigText: `von ${k.gesamt} Unterlagen geprüft`,
+          bar: [{ c: "g", v: (k.geprueft || 0) / k.gesamt }],
+          sub: `${k.liegen_vor || 0} liegen vor · ${k.maengel || 0} Mängel${k.ueberfaellig ? ` · <span class="late">${k.ueberfaellig} überfällig</span>` : ""}`,
+        });
+      } else { t.sub = "Prüfung verknüpft – Kennzahlen erscheinen nach dem ersten Öffnen."; }
+      list.push(t);
+    } else {
+      // Noch keine Prüfung: Link öffnet die Prüf-App, die sie mit Nummer/Name aus dem Statusboard anlegt.
+      list.push({ key: "rev", icon: "📑", label: "Revisionsunterlagen", add: true, onAdd: () => window.open(revUrl, "_blank", "noopener"),
+        sub: "Noch keine Revisionsunterlagen-Prüfung – wird mit Projektnummer und Name aus dem Statusboard angelegt.", btn: "+ Prüfung anlegen ↗" });
+    }
   }
   const fk = TOOLSTATS.fk[p._id];
   if (fk) {
