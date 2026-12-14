@@ -576,6 +576,41 @@ safe-buffer/index.js:
   /* GF-Themen: einklappbarer Bereich auf der Dashboard-Seite, nur nach Login sichtbar */
   .gf-themen-section { display: none; }
   .gf-themen-section.visible { display: block; }
+  /* Reiter-Navigation (Start/Projekte/Angebote/Aufgaben/GF/Tabelle): Bereiche je Reiter ein-/ausblenden */
+  .tab-hidden { display: none !important; }
+  .view-tab.gf-only-tab { display: none; }
+  body.gf-on .view-tab.gf-only-tab { display: inline-block; }
+  /* Einklappbare Bereiche: Überschrift anklicken, Zustand je Browser gemerkt, Standard eingeklappt */
+  section.fold > h2 { cursor: pointer; user-select: none; }
+  section.fold > h2::before { content: "▾ "; color: var(--text-muted); }
+  section.fold.folded > h2::before { content: "▸ "; }
+  section.fold.folded > :not(h2) { display: none !important; }
+  section.fold.folded { margin-bottom: 14px; }
+  /* Startseite */
+  .start-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .start-kpis .kpi-tile { cursor: pointer; text-align: left; font: inherit; }
+  .start-kpis .kpi-tile:hover { border-color: var(--series-1); }
+  .start-cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; }
+  .start-woche { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .sw-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--gridline); font-size: 13px; cursor: pointer; background: var(--surface-1); }
+  .sw-row:first-child { border-top: none; }
+  .sw-row:hover { background: var(--page-plane); }
+  .sw-date { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .sw-row.overdue .sw-date { color: var(--status-critical); font-weight: 600; }
+  .sw-proj { color: var(--text-muted); font-size: 12px; }
+  .sw-empty { padding: 14px; color: var(--text-muted); font-size: 13px; background: var(--surface-1); }
+  .start-links { display: flex; flex-direction: column; gap: 8px; }
+  .start-links a, .start-links button { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); text-decoration: none; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+  .start-links a:hover, .start-links button:hover { border-color: var(--series-1); }
+  @media (max-width: 800px) { .start-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .start-cols { grid-template-columns: 1fr; } }
+  /* Hinweisleiste "x Angebote laufen" über der Projektliste */
+  .ang-hinweis:empty { display: none; }
+  .ang-hinweis { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--series-1-light); border: 1px solid var(--series-1); color: var(--series-1-dark); border-radius: 8px; padding: 8px 12px; margin-bottom: 14px; font-size: 13px; }
+  .ang-hinweis button { background: none; border: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0; }
+  .ab-verloren { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+  .ab-convert { margin-top: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; border: 1px solid #2E8B4F; background: none; color: #2E8B4F; cursor: pointer; font-weight: 600; }
+  /* Werkzeug-Chip "+ anlegen" (noch nicht verknüpft) */
+  .tool-chip.tool-add { border-style: dashed; color: var(--text-muted); background: none; }
   .gf-content-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; cursor: pointer; }
   .gf-content-actions { display: flex; align-items: center; gap: 10px; }
   .gf-collapse-caret { font-size: 12px; color: var(--text-muted); }
@@ -1114,8 +1149,12 @@ safe-buffer/index.js:
 <nav class="it-nav">
   <div class="it-nav-inner">
     <div class="view-tabs">
-      <button class="view-tab active" id="tab-dashboard" type="button" data-view="dashboard">Dashboard</button>
-      <button class="view-tab" id="tab-excel" type="button" data-view="excel">Tabellenansicht (wie Excel)</button>
+      <button class="view-tab active" type="button" data-tab="start">Start</button>
+      <button class="view-tab" type="button" data-tab="projekte">Projekte</button>
+      <button class="view-tab" type="button" data-tab="angebote">Angebote</button>
+      <button class="view-tab" type="button" data-tab="aufgaben">Aufgaben</button>
+      <button class="view-tab gf-only-tab" type="button" data-tab="gf">🔒 Geschäftsführung</button>
+      <button class="view-tab" type="button" data-tab="excel">Tabelle (wie Excel)</button>
     </div>
   </div>
 </nav>
@@ -1134,7 +1173,21 @@ safe-buffer/index.js:
 
   <div class="view-panel" id="view-dashboard">
 
-  <section class="gf-themen-section" id="gf-themen-section">
+  <section id="start-section" data-tabs="start">
+    <div class="start-kpis" id="start-kpis"></div>
+    <div class="start-cols">
+      <div>
+        <h2>Die nächsten 14 Tage</h2>
+        <div class="start-woche" id="start-woche"></div>
+      </div>
+      <div>
+        <h2>Schnellzugriff</h2>
+        <div class="start-links" id="start-links"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gf-themen-section" id="gf-themen-section" data-tabs="gf">
     <div class="gf-content-header" id="gf-themen-toggle">
       <h2>🔒 Geschäftsführung – Themen <span class="gf-collapse-caret" id="gf-collapse-caret">▾</span></h2>
       <div class="gf-content-actions">
@@ -1149,7 +1202,17 @@ safe-buffer/index.js:
     </div>
   </section>
 
-  <section class="gf-themen-section" id="gf-angebote-section">
+  <section id="angebote-board-section" data-tabs="angebote">
+    <div class="section-header-row">
+      <h2>Angebote nach Phase</h2>
+      <div class="section-header-actions"><button class="add-project-btn" id="add-angebot-btn2" type="button">+ Angebot anlegen</button></div>
+    </div>
+    <p class="section-note">Jedes Angebot als Karte. Per Ziehen in die nächste Phase schieben, Klick öffnet die Angaben unten. Beträge sieht nur die angemeldete Geschäftsführung.</p>
+    <div class="ga-board" id="ab-board"></div>
+    <div class="ab-verloren" id="ab-verloren"></div>
+  </section>
+
+  <section class="gf-themen-section" id="gf-angebote-section" data-tabs="angebote">
     <div class="gf-content-header" id="ga-toggle">
       <h2>🔒 Geschäftsführung – Angebote <span class="gf-collapse-caret" id="ga-caret">▾</span></h2>
       <div class="gf-content-actions" onclick="event.stopPropagation()">
@@ -1165,12 +1228,7 @@ safe-buffer/index.js:
     </div>
   </section>
 
-  <section>
-    <h2>Überblick</h2>
-    <div class="kpi-row" id="kpi-row"></div>
-  </section>
-
-  <section>
+  <section data-tabs="aufgaben">
     <h2>Offene Punkte je Mitarbeiter</h2>
     <p class="section-note">Projektübergreifend: offene eigene ToDos (Verantwortlich) und Eingangskontrolle-Karten (Ihr Name/Kürzel, jeweils außer „Erledigt”). Klick auf eine Person zeigt die einzelnen Punkte, Klick auf einen Punkt öffnet das jeweilige Projekt. „Mein Tag“ zeigt alle offenen Punkte einer Person nach Fälligkeit, auf Wunsch zusammen mit den INNOTECH-Punkten aus den Protokollen.</p>
     <div class="mp-view-toggle" id="mp-view-toggle">
@@ -1183,15 +1241,11 @@ safe-buffer/index.js:
     <div class="mp-tag" id="mp-tag" hidden></div>
   </section>
 
-  <section>
-    <h2>Projekte nach aktueller Leistungsphase (LPH)</h2>
-    <p class="section-note">„Ohne Angabe“ heißt: es gibt bereits Termine/Checklisten-Einträge, aber kein Wert in Spalte „Aktuelle LPH“. Angebote (vor LPH 0) werden als eigene Kategorie ausgewiesen.</p>
-    <div class="barchart" id="phase-chart"></div>
-  </section>
 
-  <section id="proj-section">
+  <section id="proj-section" data-tabs="projekte angebote">
+    <div class="ang-hinweis" id="ang-hinweis"></div>
     <div class="section-header-row">
-      <h2>Projektübersicht <span style="color:var(--text-muted); font-weight:400; text-transform:none; letter-spacing:0;">(Zeile anklicken für Details) – Angebote (vor LPH 0) stehen oben, optisch abgesetzt</span></h2>
+      <h2><span id="proj-titel">Projektübersicht</span> <span style="color:var(--text-muted); font-weight:400; text-transform:none; letter-spacing:0;">(Zeile anklicken für Details)</span></h2>
       <div class="section-header-actions">
         <button class="add-project-btn" id="add-angebot-btn" type="button">+ Angebot anlegen</button>
         <button class="add-project-btn" id="add-project-btn" type="button">+ Projekt hinzufügen</button>
@@ -1250,8 +1304,15 @@ safe-buffer/index.js:
     </div>
   </section>
 
-  <section>
-    <h2>Datenlücken &amp; To-Dos</h2>
+  <section data-tabs="projekte" class="fold" id="fold-lph">
+    <h2>Projekte nach aktueller Leistungsphase (LPH)</h2>
+    <p class="section-note">„Ohne Angabe“ heißt: es gibt bereits Termine/Checklisten-Einträge, aber kein Wert in Spalte „Aktuelle LPH“. Angebote (vor LPH 0) werden als eigene Kategorie ausgewiesen.</p>
+    <div class="barchart" id="phase-chart"></div>
+  </section>
+
+  <section data-tabs="projekte" class="fold" id="fold-daten">
+    <h2>Datenpflege: Kennzahlen und Datenlücken</h2>
+    <div class="kpi-row" id="kpi-row"></div>
     <div class="gaps-grid" id="gaps-grid"></div>
   </section>
 
@@ -1378,7 +1439,9 @@ let editingId = null;
 // den Auf-/Zugeklappt-Zustand nicht versehentlich zurück.
 let COLLAPSED_BLOCKS = {}; // `${projektId}:${blockKey}` -> true (eingeklappt)
 function isBlockCollapsed(projektId, blockKey) {
-  return !!COLLAPSED_BLOCKS[projektId + ":" + blockKey];
+  // Standard: eingeklappt (weniger Scrollen) - erst ein Klick auf die Überschrift öffnet den Block
+  const v = COLLAPSED_BLOCKS[projektId + ":" + blockKey];
+  return v === undefined ? true : !!v;
 }
 // Macht ein <h4> anklickbar, um den übergebenen body (restlicher Blockinhalt) auf-/zuzuklappen.
 // Gibt { expand() } zurück, damit z.B. ein "+ hinzufügen"-Button im Header das Einklappen bei Bedarf
@@ -1492,6 +1555,28 @@ function ordnerForProject(p) {
   const nr = (p.projektnummer || "").trim() || kaufNr(p);
   if (!nr) return null;
   return ORDNER.find(o => (o.name || "").trim().startsWith(nr));
+}
+
+// Legt für ein Projekt den Protokoll-Ordner in der Protokoll-App an (Tabelle "ordner", gleiches
+// Format wie dort "Neuer Ordner"). Name = "<Projektnummer> <Projektname>", damit die Zuordnung
+// über die Projektnummer greift und niemand den Namen in der Protokoll-App erneut eintippen muss.
+const PROTOKOLL_ORDNER_FARBEN = ["#0BA1E2", "#16a34a", "#d97706", "#dc2626", "#7c3aed", "#0891b2", "#be185d", "#374151"];
+async function protokollOrdnerAnlegen(p) {
+  const nr = (p.projektnummer || "").trim() || kaufNr(p);
+  if (!nr) { alert("Für dieses Projekt ist noch keine Projektnummer eingetragen. Bitte zuerst über „✎ Bearbeiten“ die Projektnummer ergänzen – sie verbindet das Projekt mit dem Protokoll-Ordner."); return; }
+  const titel = String(p.projekt || "").trim();
+  const name = titel.startsWith(nr) ? titel : `${nr} ${titel}`.trim();
+  if (!confirm(`Protokoll-Ordner „${name}“ in der Protokoll-App anlegen?`)) return;
+  const ordner = { id: "ordner-" + Date.now(), name, farbe: PROTOKOLL_ORDNER_FARBEN[ORDNER.length % PROTOKOLL_ORDNER_FARBEN.length], pos: ORDNER.length, gf_only: false };
+  try {
+    const res = await fetch(ORDNER_REST, { method: "POST", headers: { ...HEADERS, Prefer: "return=minimal" }, body: JSON.stringify(ordner) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    ORDNER.push({ id: ordner.id, name: ordner.name, teilnehmer: [] });
+    renderTable();
+    window.open(TOOL_URLS.protokoll + `?ordner=${encodeURIComponent(ordner.id)}&projektnummer=${encodeURIComponent(nr)}`, "_blank", "noopener");
+  } catch (err) {
+    alert("Protokoll-Ordner konnte nicht angelegt werden: " + err.message);
+  }
 }
 
 // Für welche Protokolltypen (Feld "Typ" in der Protokoll-App) steht dieser Ansprechpartner im
@@ -5049,10 +5134,19 @@ async function loadToolStats() {
 function toolsForProject(p) {
   const nr = validProjektnummer(p);
   const list = [];
-  if (ordnerForProject(p)) {
+  const ordner = ordnerForProject(p);
+  if (!ordner && !p.ist_angebot) {
+    // Noch kein Protokoll-Ordner: "+ anlegen" legt ihn mit Nummer + Name aus dem Statusboard an.
+    list.push({
+      key: "protokoll", icon: "📄", label: "Protokolle", add: true, onAdd: () => protokollOrdnerAnlegen(p),
+      sub: "Noch kein Protokoll-Ordner – wird mit Projektnummer und Name aus dem Statusboard angelegt.", btn: "+ Ordner anlegen",
+    });
+  }
+  if (ordner) {
     const n = innotechTodosForProject(p).length;
     list.push({
-      key: "protokoll", icon: "📄", label: "Protokolle", url: TOOL_URLS.protokoll, tag: "intern",
+      key: "protokoll", icon: "📄", label: "Protokolle", tag: "intern",
+      url: TOOL_URLS.protokoll + `?ordner=${encodeURIComponent(ordner.id)}&projektnummer=${encodeURIComponent(validProjektnummer(p) || "")}`,
       count: n ? String(n) : null, ampel: n ? "warn" : null,
       big: String(n), bigText: n === 1 ? "offenes INNOTECH-ToDo" : "offene INNOTECH-ToDos",
       sub: n ? "aus den Protokollen" : "Keine offenen Punkte aus den Protokollen", btn: "Öffnen ↗",
@@ -5114,6 +5208,16 @@ function fillToolChips(td, p) {
   const wrap = document.createElement("div");
   wrap.className = "tool-chips";
   tools.forEach(t => {
+    if (t.add) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tool-chip tool-add";
+      b.title = t.sub || "";
+      b.innerHTML = `<span>${t.icon}</span>+ ${t.label}`;
+      b.addEventListener("click", e => { e.stopPropagation(); t.onAdd(); });
+      wrap.appendChild(b);
+      return;
+    }
     const a = document.createElement("a");
     a.className = "tool-chip";
     a.href = t.url; a.target = "_blank"; a.rel = "noopener";
@@ -5142,6 +5246,16 @@ function buildToolTiles(p) {
       ${t.big !== undefined ? `<div class="tool-tile-big">${t.big}<small>${t.bigText}</small></div>` : ""}
       ${bar}
       ${t.sub ? `<div class="tool-tile-sub">${t.sub}</div>` : ""}`;
+    if (t.add) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tool-tile-open";
+      b.textContent = t.btn || "+ anlegen";
+      b.addEventListener("click", e => { e.stopPropagation(); t.onAdd(); });
+      tile.appendChild(b);
+      grid.appendChild(tile);
+      return;
+    }
     const open = document.createElement("a");
     open.className = "tool-tile-open";
     open.href = t.url; open.target = "_blank"; open.rel = "noopener";
@@ -5160,6 +5274,9 @@ let projFilter = "alle";
 try { const v = localStorage.getItem("dash-proj-view"); if (["liste", "beides", "zeit"].includes(v)) projView = v; } catch (e) { /* ohne Speicher weiter */ }
 
 function projMatchesFilter(p) {
+  // Reiter "Angebote" zeigt nur Angebote, Reiter "Projekte" nur echte Projekte
+  if (currentTab === "angebote") return !!p.ist_angebot;
+  if (p.ist_angebot) return false;
   if (projFilter === "alle") return true;
   if (projFilter === "offen") return computeGaps(p).length > 0;
   if (p.ist_angebot || typeof p.aktuelle_lph !== "number") return false;
@@ -5403,6 +5520,7 @@ function setupTimeline() {
 function renderTable() {
   const tbody = document.getElementById("proj-tbody");
   tbody.innerHTML = "";
+  updateProjSectionForTab();
   // Angebotswert-Spalte (Kopfzeile + Zellen) ist nur für angemeldete Geschäftsführung überhaupt
   // im DOM sichtbar - kein Schloss-Symbol/Platzhalter für alle anderen (siehe CSS ".col-angebotswert").
   document.getElementById("proj-table").classList.toggle("gf-active", !!gfSession);
@@ -5872,7 +5990,9 @@ function mpOpenGf(id) {
   });
 }
 function mpOpenProjekt(pid) {
+  const pp = DATA.find(x => x._id === pid);
   expandedId = pid;
+  if (pp) showTab(pp.ist_angebot ? "angebote" : "projekte", { scrollTop: false });
   renderTable();
   requestAnimationFrame(() => {
     const targetRow = document.querySelector(`tr.main-row[data-id="${pid}"]`);
@@ -6433,7 +6553,10 @@ function renderGFThemenSection() {
   const section = document.getElementById("gf-themen-section");
   const badge = document.getElementById("gf-user-badge");
   updateGFTopbar();
+  document.body.classList.toggle("gf-on", !!gfSession);
+  if (!gfSession && currentTab === "gf") showTab("start");
   try { renderGFAngebote(); } catch (e) { console.error("Angebots-Board:", e); }
+  try { renderAngeboteBoard(); renderStart(); } catch (e) { console.error("Angebote/Start:", e); }
   if (!gfSession) {
     section.classList.remove("visible");
     return;
@@ -7225,17 +7348,234 @@ function setupGF() {
 }
 
 // ---------- View tabs ----------
+// Reiter: Start (einfacher Überblick, auch für Gelegenheitsnutzer) · Projekte · Angebote · Aufgaben ·
+// Geschäftsführung (nur angemeldet) · Tabelle. Jeder Bereich (<section data-tabs="...">) gehört zu
+// einem oder mehreren Reitern. Gewählter Reiter steht im Adress-Anker (#projekte) und wird gemerkt.
+const TAB_KEYS = ["start", "projekte", "angebote", "aufgaben", "gf", "excel"];
+let currentTab = "start";
+function showTab(tab, { scrollTop = true } = {}) {
+  if (!TAB_KEYS.includes(tab)) tab = "start";
+  if (tab === "gf" && !gfSession) tab = "start";
+  const wechsel = tab !== currentTab;
+  currentTab = tab;
+  document.querySelectorAll(".view-tab[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("view-dashboard").classList.toggle("hidden", tab === "excel");
+  document.getElementById("view-excel").classList.toggle("hidden", tab !== "excel");
+  document.querySelectorAll("#view-dashboard section[data-tabs]").forEach(s => {
+    s.classList.toggle("tab-hidden", !s.dataset.tabs.split(" ").includes(tab));
+  });
+  const legende = document.querySelector("footer.legend"); // Erläuterungen zur Excel-Ampel nur bei der Tabelle
+  if (legende) legende.classList.toggle("tab-hidden", tab !== "excel");
+  try { localStorage.setItem("dash-tab", tab); } catch (e) { /* ohne Speicher weiter */ }
+  if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab);
+  if (DATA.length) {
+    if (wechsel && (tab === "projekte" || tab === "angebote")) { renderTable(); }
+    if (tab === "angebote") renderAngeboteBoard();
+  }
+  if (scrollTop && wechsel) window.scrollTo({ top: 0 });
+}
 function setupTabs() {
-  const tabs = { dashboard: document.getElementById("tab-dashboard"), excel: document.getElementById("tab-excel") };
-  const panels = { dashboard: document.getElementById("view-dashboard"), excel: document.getElementById("view-excel") };
-  Object.keys(tabs).forEach(key => {
-    tabs[key].addEventListener("click", () => {
-      Object.keys(tabs).forEach(k => {
-        tabs[k].classList.toggle("active", k === key);
-        panels[k].classList.toggle("hidden", k !== key);
-      });
+  document.querySelectorAll(".view-tab[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  let start = location.hash.slice(1);
+  if (!TAB_KEYS.includes(start)) { try { start = localStorage.getItem("dash-tab") || "start"; } catch (e) { start = "start"; } }
+  currentTab = "";
+  showTab(start === "gf" ? "start" : start, { scrollTop: false });
+  // Einklappbare Bereiche (section.fold): Standard eingeklappt, Zustand je Browser gemerkt
+  document.querySelectorAll("section.fold").forEach(sec => {
+    const key = "fold:" + sec.id;
+    let offen = false;
+    try { offen = localStorage.getItem(key) === "offen"; } catch (e) { /* Standard: eingeklappt */ }
+    sec.classList.toggle("folded", !offen);
+    sec.querySelector(":scope > h2").addEventListener("click", () => {
+      const jetztZu = sec.classList.toggle("folded");
+      try { localStorage.setItem(key, jetztZu ? "zu" : "offen"); } catch (e) { /* egal */ }
+      if (!jetztZu && sec.id === "fold-lph") renderPhaseChart();
     });
   });
+}
+
+// ---------- Startseite: Kennzahlen, die nächsten 14 Tage, Schnellzugriff ----------
+function startTermine() {
+  const out = [];
+  const bis = new Date(TODAY); bis.setDate(bis.getDate() + 14);
+  const seit = new Date(TODAY); seit.setDate(seit.getDate() - 30);
+  const add = (iso, text, p, art) => {
+    const d = parseValidIsoDate(String(iso || "").trim());
+    if (!d || d > bis || d < seit) return;
+    out.push({ d, text, p, art });
+  };
+  DATA.forEach(p => {
+    if (p.ist_angebot) {
+      const st = angebotStatusNorm(p.angebot_status);
+      if (st !== "bestellung" && st !== "verloren") add(p.frist, "Angebotsfrist", p, "angebot");
+      return;
+    }
+    const n = naechsterProjektTermin(p);
+    if (n) { const d = parseValidIsoDate(n.date); if (d && d >= TODAY) add(n.date, n.label, p, "termin"); }
+    (TODOS[p._id] || []).forEach(t => {
+      if ((t.status || "offen") === "erledigt" || !t.termin) return;
+      add(t.termin, "ToDo: " + (t.text || "").split("\n")[0].slice(0, 80) + (t.verantwortlich ? " (" + t.verantwortlich + ")" : ""), p, "todo");
+    });
+  });
+  if (gfSession) GF_ANGEBOTE.filter(gaIsOpen).forEach(a => {
+    const p = gaProjekt(a.projekt_id);
+    if (a.wiedervorlage) add(a.wiedervorlage, "Angebot nachfassen: " + (a.titel || ""), p, "ga");
+  });
+  return out.sort((x, y) => x.d - y.d);
+}
+function renderStart() {
+  const kp = document.getElementById("start-kpis");
+  if (!kp) return;
+  const projekte = DATA.filter(p => !p.ist_angebot);
+  const angebote = DATA.filter(p => p.ist_angebot && !["bestellung", "verloren"].includes(angebotStatusNorm(p.angebot_status)));
+  const termine = startTermine();
+  const in14 = termine.filter(t => t.d >= TODAY).length;
+  const ueberf = termine.filter(t => t.d < TODAY).length;
+  const tiles = [
+    { v: projekte.length, l: "Laufende Projekte", tab: "projekte" },
+    { v: angebote.length, l: "Offene Angebote", tab: "angebote" },
+    { v: in14, l: "Termine in den nächsten 14 Tagen", tab: null },
+    { v: ueberf, l: "Überfällig (Termine, ToDos)", tab: null, flag: true },
+  ];
+  kp.innerHTML = "";
+  tiles.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "kpi-tile" + (t.flag && t.v > 0 ? " flag" : "");
+    b.innerHTML = `<div class="kpi-value">${t.v}</div><div class="kpi-label">${t.l}</div>`;
+    b.addEventListener("click", () => { if (t.tab) showTab(t.tab); else document.getElementById("start-woche").scrollIntoView({ behavior: "smooth", block: "center" }); });
+    kp.appendChild(b);
+  });
+  const w = document.getElementById("start-woche");
+  w.innerHTML = "";
+  if (!termine.length) w.innerHTML = `<div class="sw-empty">In den nächsten 14 Tagen steht nichts mit Termin an.</div>`;
+  termine.slice(0, 25).forEach(t => {
+    const row = document.createElement("div");
+    row.className = "sw-row" + (t.d < TODAY ? " overdue" : "");
+    const tag = t.d.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+    const pill = t.art === "angebot" || t.art === "ga" ? angebotStatusChip(t.p ? t.p.angebot_status : "angebot").outerHTML : "";
+    row.innerHTML = `<span class="sw-date">${t.d < TODAY ? "überfällig " : ""}${escapeHtml(tag)}</span>`
+      + `<span>${escapeHtml(t.text)}<div class="sw-proj">${t.p ? escapeHtml(projektAnzeigename(t.p)) : ""}</div></span><span>${pill}</span>`;
+    row.addEventListener("click", () => { if (t.p) mpOpenProjekt(t.p._id); });
+    w.appendChild(row);
+  });
+  const links = document.getElementById("start-links");
+  links.innerHTML = "";
+  const btn = (txt, fn) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = txt; b.addEventListener("click", fn); links.appendChild(b); };
+  btn(`<span>Projekt suchen und öffnen</span><span>→</span>`, () => showTab("projekte"));
+  btn(`<span>Angebote nach Phase</span><span>→</span>`, () => showTab("angebote"));
+  btn(`<span>Meine offenen Punkte</span><span>→</span>`, () => showTab("aufgaben"));
+  [["↗ Protokoll-App", TOOL_URLS.protokoll], ["↗ Bemusterung", TOOL_URLS.bemusterung], ["↗ Themenboard", "https://innotechleipziggmbh.github.io/themenboard/"]].forEach(([t, u]) => {
+    const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = `<span>${t}</span>`; links.appendChild(a);
+  });
+}
+
+// ---------- Angebote-Reiter: Board für alle (aus den Angebots-Datensätzen der Projektübersicht) ----------
+// Mit GF-Anmeldung wird stattdessen das ausführlichere GF-Angebots-Board (Beträge, Nachträge,
+// Kennzahlen) gezeigt; beide Stände sind über den Angebotsstatus abgeglichen.
+let abVerlorenOpen = false;
+function renderAngeboteBoard() {
+  const sec = document.getElementById("angebote-board-section");
+  if (!sec) return;
+  sec.style.display = gfSession ? "none" : "";
+  if (gfSession) return;
+  const board = document.getElementById("ab-board");
+  board.innerHTML = "";
+  const angebote = DATA.filter(p => p.ist_angebot);
+  ANGEBOT_STATUS_OPTIONS.filter(o => o.value !== "verloren").forEach(o => {
+    const items = angebote.filter(p => angebotStatusNorm(p.angebot_status) === o.value)
+      .sort((x, y) => (x.frist || "9999").localeCompare(y.frist || "9999"));
+    const col = document.createElement("div");
+    col.className = "ga-col";
+    col.style.setProperty("--ga-c", o.color);
+    col.innerHTML = `<div class="ga-col-head"><span>${o.label}</span><span class="ga-n">${items.length}</span></div>`;
+    const body = document.createElement("div");
+    body.className = "ga-col-body";
+    items.forEach(p => body.appendChild(abMakeCard(p, o.value)));
+    col.appendChild(body);
+    abDropTarget(col, o.value);
+    board.appendChild(col);
+  });
+  const verl = angebote.filter(p => angebotStatusNorm(p.angebot_status) === "verloren");
+  const v = document.getElementById("ab-verloren");
+  v.innerHTML = `<div class="ga-verloren-head">${abVerlorenOpen ? "▾" : "▸"} <span>Abgesagt / verloren (${verl.length})</span><span style="flex:1"></span><span>Karte hierher ziehen = abgesagt</span></div>`
+    + (abVerlorenOpen ? verl.map(p => `<div class="ga-verloren-row" data-id="${escapeHtml(p._id)}"><span>${escapeHtml(projektAnzeigename(p))}</span><span>${escapeHtml(p.auftraggeber || "")}</span><span></span><span>${p.frist ? fmtDate(p.frist) : ""}</span></div>`).join("") : "");
+  v.classList.add("ga-verloren");
+  v.querySelector(".ga-verloren-head").addEventListener("click", () => { abVerlorenOpen = !abVerlorenOpen; renderAngeboteBoard(); });
+  v.querySelectorAll(".ga-verloren-row").forEach(r => r.addEventListener("click", () => mpOpenProjekt(r.dataset.id)));
+  if (!v.dataset.dropBound) { abDropTarget(v, "verloren"); v.dataset.dropBound = "1"; }
+}
+function abMakeCard(p, status) {
+  const card = document.createElement("div");
+  card.className = "ga-card";
+  card.draggable = true;
+  const frist = gaDaysUntil(p.frist);
+  const fristB = p.frist && status !== "bestellung" ? `<span class="ga-b ${frist !== null && frist < 0 ? "red" : frist !== null && frist <= 7 ? "amber" : ""}">Frist ${gaShort(p.frist)}</span>` : "";
+  card.innerHTML = `<div class="ga-card-top"><span class="ga-card-t">${escapeHtml(projektAnzeigename(p))}</span></div>`
+    + (p.auftraggeber ? `<div class="ga-card-m">${escapeHtml(p.auftraggeber)}</div>` : "")
+    + (p.pl_innotech ? `<div class="ga-card-m">${escapeHtml(p.pl_innotech)}</div>` : "")
+    + `<div class="ga-badges">${fristB}</div>`;
+  if (status === "bestellung") {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ab-convert"; b.textContent = "✓ Als Projekt fortführen";
+    b.addEventListener("click", e => { e.stopPropagation(); angebotZuProjekt(p); });
+    card.appendChild(b);
+  }
+  card.addEventListener("click", () => mpOpenProjekt(p._id));
+  card.addEventListener("dragstart", e => { e.dataTransfer.setData("text/ab", p._id); e.dataTransfer.effectAllowed = "move"; card.classList.add("dragging"); });
+  card.addEventListener("dragend", () => card.classList.remove("dragging"));
+  return card;
+}
+function abDropTarget(el, status) {
+  el.addEventListener("dragover", e => { if (e.dataTransfer.types.includes("text/ab")) { e.preventDefault(); el.classList.add("drop-hover"); } });
+  el.addEventListener("dragleave", e => { if (!el.contains(e.relatedTarget)) el.classList.remove("drop-hover"); });
+  el.addEventListener("drop", async e => {
+    e.preventDefault(); el.classList.remove("drop-hover");
+    const p = DATA.find(x => x._id === e.dataTransfer.getData("text/ab"));
+    if (!p || angebotStatusNorm(p.angebot_status) === status) return;
+    const alt = { s: p.angebot_status, at: p.angebot_status_at };
+    p.angebot_status = status;
+    renderAngeboteBoard();
+    try { await setProjektAngebotStatus(p, status); renderTable(); renderStart(); }
+    catch (err) { p.angebot_status = alt.s; p.angebot_status_at = alt.at; renderAngeboteBoard(); alert("Speichern fehlgeschlagen: " + err.message); }
+  });
+}
+// "Als Projekt fortführen": wie "✓ Zuschlag erhalten" im Bearbeiten-Formular (ab LPH 0)
+async function angebotZuProjekt(p) {
+  if (!confirm(`„${projektAnzeigename(p)}“ als gewonnenes Projekt fortführen? Es erscheint danach im Reiter „Projekte“ ab LPH 0. Alle bisherigen Daten bleiben erhalten.`)) return;
+  try {
+    const now = new Date().toISOString();
+    const r = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}&select=data`, { headers: HEADERS });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const [row] = await r.json();
+    if (!row) throw new Error("Projekt nicht gefunden");
+    const data = { ...row.data, ist_angebot: false, aktuelle_lph: 0, angebot_status: "bestellung", angebot_status_at: now };
+    const res = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}`, { method: "PATCH", headers: { ...HEADERS, Prefer: "return=minimal" }, body: JSON.stringify({ data, updated_at: now }) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    Object.assign(p, { ist_angebot: false, aktuelle_lph: 0, angebot_status: "bestellung", angebot_status_at: now, _updated_at: now });
+    sortDataArray(DATA);
+    renderAll();
+  } catch (err) { alert("Umwandeln fehlgeschlagen: " + err.message); }
+}
+
+// Hinweis über der Projektliste bzw. Titel/Knöpfe je Reiter
+function updateProjSectionForTab() {
+  const isAng = currentTab === "angebote";
+  const t = document.getElementById("proj-titel");
+  if (t) t.textContent = isAng ? "Angebote – Angaben je Angebot" : "Projektübersicht";
+  const addA = document.getElementById("add-angebot-btn"), addP = document.getElementById("add-project-btn");
+  if (addA) addA.style.display = isAng ? "" : "none";
+  if (addP) addP.style.display = isAng ? "none" : "";
+  const f = document.getElementById("proj-filters");
+  if (f) f.style.visibility = isAng ? "hidden" : "";
+  const h = document.getElementById("ang-hinweis");
+  if (h) {
+    const n = DATA.filter(p => p.ist_angebot && !["bestellung", "verloren"].includes(angebotStatusNorm(p.angebot_status))).length;
+    h.innerHTML = !isAng && n ? `📝 ${n} Angebot${n > 1 ? "e" : ""} in Bearbeitung <button type="button">→ zu den Angeboten</button>` : "";
+    const b = h.querySelector("button");
+    if (b) b.addEventListener("click", () => showTab("angebote"));
+  }
 }
 
 // ---------- Add project ----------
@@ -7262,6 +7602,8 @@ function setupAddProject() {
 function setupAddAngebot() {
   const btn = document.getElementById("add-angebot-btn");
   if (!btn) return;
+  const btn2 = document.getElementById("add-angebot-btn2"); // gleicher Knopf im Angebote-Board
+  if (btn2) btn2.addEventListener("click", () => btn.click());
   btn.addEventListener("click", async () => {
     const name = window.prompt("Name des neuen Angebots (z.B. \"49 Musterstadt 1234 - FIMA\"):");
     if (!name || !name.trim()) return;
@@ -8038,6 +8380,8 @@ function setupAutoRefresh() {
 
 function renderAll() {
   autoRenderMeta();
+  try { renderStart(); } catch (e) { console.error("Startseite:", e); }
+  try { renderAngeboteBoard(); } catch (e) { console.error("Angebote-Board:", e); }
   renderKPIs();
   renderPhaseChart();
   renderTable(); // rendert am Ende auch Angebote-Fristen und den Zeitstrahl mit
