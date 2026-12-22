@@ -972,6 +972,10 @@ safe-buffer/index.js:
   .kk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
   .kk-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kk-grid-r { grid-template-columns: 1fr 2fr; margin-top: 10px; }
+  .kk-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ga-inline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  .ga-inline-grid .full { grid-column: 1 / -1; }
+  @media (max-width: 900px) { .ga-inline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .kk-v { font-size: 13px; overflow-wrap: anywhere; }
   .kk-rot .kk-v { color: var(--status-critical); font-weight: 600; }
   .zs-count { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
@@ -4748,12 +4752,125 @@ function buildGfKarte(p) {
     row.innerHTML = `<span class="gfk-ico">${s.nein ? "✕" : (s.ok ? "✓" : "○")}</span><div><div>${escapeHtml(s.t)}</div><div class="kk-l">${escapeHtml(s.q)}${s.d ? " · " + escapeHtml(fmtDate(s.d) || s.d) : ""}</div></div>`;
     abl.appendChild(row);
   });
-  // Angebote & Nachträge aus dem GF-Board kompakt darunter
-  const gaBlock = buildGaProjektBlock(p);
-  gaBlock.classList.remove("detail-block", "gf-block");
-  gaBlock.classList.add("gfk-ga");
-  card.querySelector(".gfk-rechts").appendChild(gaBlock);
+  // Angebotsphase: Angebotsverfolgung direkt hier (Pflege im Bearbeiten-Formular, kein Extra-Fenster).
+  // Laufende Projekte: Nachträge / Zusatzangebote aus dem GF-Board kompakt darunter.
+  if (p.ist_angebot) {
+    card.querySelector(".gfk-rechts").appendChild(buildGaInlineDisplay(p));
+  } else {
+    const gaBlock = buildGaProjektBlock(p);
+    gaBlock.classList.remove("detail-block", "gf-block");
+    gaBlock.classList.add("gfk-ga");
+    card.querySelector(".gfk-rechts").appendChild(gaBlock);
+  }
   return card;
+}
+
+// ---- Angebotsverfolgung direkt in der Hauptmaske (statt Extra-Fenster "+ Angebotsvorgang") ----
+// Bei Angeboten (vor LPH 0) werden die Felder des Haupt-Angebotsvorgangs im Bearbeiten-Formular
+// gepflegt; der Vorgang im GF-Board wird beim Speichern angelegt bzw. aktualisiert.
+const GA_INLINE_FELDER = [
+  ["angebotsnr", "Angebots-Nr.", "text"], ["ansprechpartner", "Ansprechpartner Kunde", "text"],
+  ["go", "Go / No-Go", "go"], ["revision", "Revision / Stand", "text"],
+  ["eingang", "Eingang Anfrage", "date"], ["bindefrist", "Bindefrist bis", "date"],
+  ["wiedervorlage", "Nachfassen am", "date"], ["letzter_kontakt", "Letzter Kontakt", "date"],
+  ["wahrscheinlichkeit", "Wahrscheinlichkeit (%)", "number"], ["bestellnr", "Bestell-Nr. Kunde", "text"],
+  ["bestelldatum", "Bestelldatum", "date"], ["absagegrund", "Absagegrund", "absage"],
+  ["ordner", "Ordner / Link", "text", "full"], ["notiz", "Notiz / Verlauf", "textarea", "full"],
+];
+function buildGaInlineEditBlock(p) {
+  const a = gaHauptVorgang(p) || {};
+  const block = document.createElement("div");
+  block.className = "ga-inline-edit";
+  block.innerHTML = "<h4 style='margin-top:14px;'>🔒 Angebotsverfolgung</h4>";
+  const grid = document.createElement("div");
+  grid.className = "ga-inline-grid";
+  GA_INLINE_FELDER.forEach(([k, label, typ, cls]) => {
+    const wrap = document.createElement("label");
+    wrap.className = "edit-field" + (cls ? " " + cls : "");
+    wrap.innerHTML = `<span>${escapeHtml(label)}</span>`;
+    let el;
+    if (typ === "go" || typ === "absage") {
+      el = document.createElement("select");
+      const opts = typ === "go" ? [["", "offen"], ["go", "Go"], ["nogo", "No-Go"]] : GA_ABSAGEGRUENDE.map(g => [g, g || "–"]);
+      el.innerHTML = opts.map(([v, l]) => `<option value="${escapeHtml(v)}"${String(a[k] || "") === v ? " selected" : ""}>${escapeHtml(l)}</option>`).join("");
+    } else if (typ === "textarea") {
+      el = document.createElement("textarea");
+      el.rows = 3;
+      el.value = a[k] || "";
+    } else {
+      el = document.createElement("input");
+      el.type = typ;
+      if (typ === "number") el.step = "any";
+      el.value = a[k] ?? "";
+    }
+    el.dataset.gaKey = k;
+    wrap.appendChild(el);
+    grid.appendChild(wrap);
+  });
+  block.appendChild(grid);
+  const note = document.createElement("p");
+  note.className = "section-note";
+  note.style.margin = "4px 0 0";
+  note.textContent = "Wird mit dem GF-Angebotsboard geteilt. Titel, Kunde, Verantwortlich, Fristen, Versanddatum, Wert und Phase kommen aus den Feldern oben.";
+  block.appendChild(note);
+  return block;
+}
+async function gaInlineSpeichern(form, p) {
+  const felder = form.querySelectorAll("[data-ga-key]");
+  if (!felder.length || !gfSession) return;
+  const vorhanden = gaHauptVorgang(p);
+  const heute = new Date().toISOString().slice(0, 10);
+  const a = vorhanden || { _id: gaNewId(), projekt_id: p._id, art: "angebot", erstellt: heute };
+  let geaendert = !vorhanden;
+  felder.forEach(el => {
+    const v = el.value.trim();
+    if (String(a[el.dataset.gaKey] ?? "") !== v) { a[el.dataset.gaKey] = v; geaendert = true; }
+  });
+  const ph = angebotStatusNorm(p.angebot_status) || "anfrage";
+  if ((a.phase || "") !== ph) {
+    a.phase = ph; geaendert = true;
+    if ((ph === "bestellung" || ph === "verloren") && !a.abschluss) a.abschluss = heute;
+    if (ph === "bestellung" && !a.bestelldatum) a.bestelldatum = heute;
+    if (ph !== "bestellung" && ph !== "verloren") a.abschluss = "";
+  }
+  GA_FELD_MAP.forEach(([ak, pk]) => {
+    const pv = p[pk] === null || p[pk] === undefined ? "" : String(p[pk]).trim();
+    if (pv && String(a[ak] ?? "") !== pv) { a[ak] = pv; geaendert = true; }
+  });
+  const w = gaNum((GF_PROJEKT_NOTIZEN[p._id] || {}).auftragswert);
+  if (w !== null && gaNum(a.wert) !== w) { a.wert = String(w); geaendert = true; }
+  if (!a.titel) a.titel = p.projekt || "(ohne Titel)";
+  if (!geaendert) return;
+  await gaSave(a, !vorhanden);
+  if (!vorhanden) GF_ANGEBOTE.push(a);
+}
+function buildGaInlineDisplay(p) {
+  const a = gaHauptVorgang(p);
+  const wrap = document.createElement("div");
+  wrap.className = "gfk-ga";
+  wrap.innerHTML = "<h4>Angebotsverfolgung</h4>";
+  if (!a) {
+    wrap.insertAdjacentHTML("beforeend", '<div class="kk-l">Noch nichts erfasst – unter „Bearbeiten“ eintragen.</div>');
+    return wrap;
+  }
+  const wv = gaDaysUntil(a.wiedervorlage);
+  const goTxt = a.go === "go" ? "Go" : (a.go === "nogo" ? "No-Go" : "offen");
+  const html = [
+    kvHtml("Angebots-Nr.", kkText(a.angebotsnr)),
+    kvHtml("Go / No-Go", escapeHtml(goTxt)),
+    kvHtml("Nachfassen am", kkDatum(a.wiedervorlage), wv !== null && wv <= 0 && gaIsOpen(a) ? "kk-rot" : ""),
+    kvHtml("Bindefrist", kkDatum(a.bindefrist)),
+    kvHtml("Letzter Kontakt", kkDatum(a.letzter_kontakt)),
+    kvHtml("Wahrscheinlichkeit", a.wahrscheinlichkeit ? escapeHtml(a.wahrscheinlichkeit) + " %" : '<span class="empty-dash">–</span>'),
+    kvHtml("Ansprechpartner", kkText(a.ansprechpartner)),
+    kvHtml("Revision", kkText(a.revision)),
+  ];
+  if (a.bestellnr || a.bestelldatum) html.push(kvHtml("Bestellung", kkText([a.bestellnr, a.bestelldatum ? fmtDate(a.bestelldatum) : ""].filter(Boolean).join(" · "))));
+  if (a.absagegrund) html.push(kvHtml("Absagegrund", kkText(a.absagegrund)));
+  wrap.insertAdjacentHTML("beforeend", `<div class="kk-grid kk-grid-2">${html.join("")}</div>`);
+  if (a.ordner) wrap.insertAdjacentHTML("beforeend", `<div class="kk-l" style="margin-top:6px">Ordner: <span class="kk-v">${escapeHtml(a.ordner)}</span></div>`);
+  if (a.notiz && a.notiz.trim()) wrap.insertAdjacentHTML("beforeend", `<div class="gf-notiz-display">${escapeHtml(a.notiz)}</div>`);
+  return wrap;
 }
 
 // ---- Feldabgleich Projekt <-> Haupt-Angebotsvorgang im GF-Board ----
@@ -5063,6 +5180,7 @@ function buildEditForm(p) {
     gfPartnerBlockEdit.appendChild(gfSummeDisplay);
     refreshGfSumme();
     gfBlock.appendChild(gfPartnerBlockEdit);
+    if (p.ist_angebot) gfBlock.appendChild(buildGaInlineEditBlock(p));
 
     // Ablauf: Anfrage/Honorarangebot/Bestellung ergeben sich aus Phase und Daten (siehe GF-Karte).
     // Eingetragen wird hier nur noch das Rechnungsdatum - alte Häkchen bleiben im JSON erhalten.
@@ -6076,7 +6194,7 @@ function renderTable() {
             if (gfSession) {
               await saveGFProjektNotiz(p._id, readGFEditForm(form));
               // Titel/Kunde/Verantwortlich/Frist/Versanddatum/Wert in den GF-Angebotsvorgang übernehmen
-              try { await gaFelderAusProjekt(DATA[idx]); } catch (err) { console.error("Angebots-Felder-Abgleich:", err); }
+              try { await gaInlineSpeichern(form, DATA[idx]); await gaFelderAusProjekt(DATA[idx]); } catch (err) { console.error("Angebots-Felder-Abgleich:", err); }
             }
             editingId = null;
             sortDataArray(DATA);
