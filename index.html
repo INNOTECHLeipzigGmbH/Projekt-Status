@@ -989,6 +989,12 @@ safe-buffer/index.js:
   .zs-label { display: block; font-size: 11px; color: var(--text-secondary); line-height: 1.25; }
   .zs-datum { display: block; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
   .zs-m.leer .zs-label, .zs-m.leer .zs-datum { color: var(--text-muted); }
+  .zs-m.ang .zs-dot { border-color: #7F77DD; }
+  .zs-m.ang.vorbei .zs-dot { background: #7F77DD; }
+  .zs-m.ang.leer .zs-dot { border-color: var(--border); }
+  .zs-m.flagged.vorbei .zs-dot { background: var(--status-critical); border-color: var(--status-critical); }
+  .zs-m.flagged .zs-datum { color: var(--status-critical); font-weight: 600; }
+  .zs-sep { flex: 0 0 1px; align-self: stretch; background: var(--border); margin: 0 6px; }
   .zs-heute { flex: 0 0 2px; align-self: stretch; background: var(--status-critical); margin: 0 2px; border-radius: 1px; opacity: .7; }
   .gf-karte { border: 1px dashed var(--series-1); background: color-mix(in srgb, var(--series-1) 4%, var(--surface-1)); }
   .gf-karte h4 { color: var(--series-1) !important; }
@@ -4616,7 +4622,7 @@ function buildKopfKarte(p) {
   const st = angebotStatusNorm(p.angebot_status);
   const offen = p.ist_angebot && st !== "bestellung" && st !== "verloren";
   const fristD = parseValidIsoDate(p.frist);
-  const fristCls = offen && fristD && fristD < TODAY ? "kk-rot" : "";
+  const fristCls = offen && fristD && fristD < TODAY && !p.angebotsdatum ? "kk-rot" : "";
 
   card.innerHTML = `
     <div class="kk-head">
@@ -4718,14 +4724,19 @@ async function angebotPhaseSetzen(p, status) {
 function buildZeitstrahlBlock(p) {
   const block = document.createElement("div");
   block.className = "detail-block zs-block";
-  const gesetzt = MILESTONE_ORDER.filter(k => p[k] !== null && p[k] !== undefined && p[k] !== "").length;
-  block.innerHTML = `<h4>Zeitstrahl <span class="zs-count">${gesetzt}/${MILESTONE_ORDER.length} Termine</span></h4>`;
+  // Bei Angeboten stehen die Angebotstermine vorn (eigene Farbe), danach die Projekttermine.
+  const st = angebotStatusNorm(p.angebot_status);
+  const angebotOffen = p.ist_angebot && st !== "bestellung" && st !== "verloren";
+  const punkte = (p.ist_angebot ? ANGEBOT_TERMINE.map(([key, label, kurz]) => ({ key, label, kurz, ang: true })) : [])
+    .concat(MILESTONE_ORDER.map(key => ({ key, label: FIELD_LABELS[key] || key, kurz: ZS_KURZ[key] || FIELD_LABELS[key] || key, ang: false })));
+  const gesetzt = punkte.filter(t => p[t.key] !== null && p[t.key] !== undefined && p[t.key] !== "").length;
+  block.innerHTML = `<h4>Zeitstrahl <span class="zs-count">${gesetzt}/${punkte.length} Termine${p.ist_angebot ? " · violett = Angebot" : ""}</span></h4>`;
   const track = document.createElement("div");
   track.className = "zs-track";
   let heuteGesetzt = false;
   const flagged = p._flagged_red || [];
-  MILESTONE_ORDER.forEach(key => {
-    const raw = p[key];
+  punkte.forEach((t, i) => {
+    const raw = p[t.key];
     const d = parseValidIsoDate(raw);
     const leer = raw === null || raw === undefined || raw === "";
     if (!heuteGesetzt && d && d >= TODAY) {
@@ -4735,17 +4746,27 @@ function buildZeitstrahlBlock(p) {
       h.title = "heute";
       track.appendChild(h);
     }
+    if (t.ang === false && i > 0 && punkte[i - 1].ang) {
+      const sep = document.createElement("div");
+      sep.className = "zs-sep";
+      sep.title = "Ab hier: Projekttermine";
+      track.appendChild(sep);
+    }
+    // Abgabefrist nur rot, solange nicht versendet; Nachfassen nur, solange danach kein Kontakt war.
+    const lk = parseValidIsoDate(p.letzter_kontakt);
+    const ueberfaellig = angebotOffen && d && d < TODAY && ((t.key === "frist" && !p.angebotsdatum) || (t.key === "nachfassen" && !(lk && lk >= d)));
     const m = document.createElement("div");
-    m.className = "zs-m" + (leer ? " leer" : (d && d < TODAY ? " vorbei" : " geplant")) + (flagged.includes(key) ? " flagged" : "");
-    m.title = FIELD_LABELS[key] || key;
+    m.className = "zs-m" + (t.ang ? " ang" : "") + (leer ? " leer" : (d && d < TODAY ? " vorbei" : " geplant"))
+      + (flagged.includes(t.key) || ueberfaellig ? " flagged" : "");
+    m.title = t.label + (ueberfaellig ? " – überschritten" : "");
     const datum = leer ? "–" : (raw === "?" ? "unklar" : (d ? d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }) : String(raw)));
-    m.innerHTML = `<span class="zs-dot"></span><span class="zs-label">${escapeHtml(ZS_KURZ[key] || FIELD_LABELS[key] || key)}</span><span class="zs-datum">${escapeHtml(datum)}</span>`;
+    m.innerHTML = `<span class="zs-dot"></span><span class="zs-label">${escapeHtml(t.kurz)}</span><span class="zs-datum">${escapeHtml(datum)}</span>`;
     track.appendChild(m);
   });
   block.appendChild(track);
   const note = document.createElement("div");
   note.className = "kk-hint";
-  note.textContent = "Gefüllt = erledigt, Ring = geplant, grau = noch kein Datum. Termine trägst du unter „Bearbeiten“ ein.";
+  note.textContent = "Gefüllt = erledigt, Ring = geplant, grau = noch kein Datum, rot = überschritten. Termine trägst du unter „Bearbeiten“ ein.";
   block.appendChild(note);
   return block;
 }
@@ -4768,9 +4789,9 @@ function ablaufSchritte(p, gf) {
   const idx = ANGEBOT_PHASEN_REIHE.indexOf(st);
   const rech = alt.rechnung || {};
   const schritte = [
-    { t: "Anfrage liegt bei uns vor", ok: true, d: a.eingang, q: "aus Phase und „Eingang Anfrage“" },
+    { t: "Anfrage liegt bei uns vor", ok: true, d: p.anfrage_eingang || a.eingang, q: "aus Phase und „Eingang Anfrage“" },
     { t: "Honorarangebot liegt beim AG", ok: !!p.angebotsdatum || idx >= 1 || hat("honorar") || hat("angebotsabfrage"), d: p.angebotsdatum || a.versanddatum, q: "aus „Angebot versendet“" },
-    { t: "Vertrag / Bestellung liegt bei uns vor", ok: idx >= 3 || hat("vertrag") || hat("bestellung"), d: a.bestelldatum, q: "aus Phase „Bestellung“" },
+    { t: "Vertrag / Bestellung liegt bei uns vor", ok: idx >= 3 || hat("vertrag") || hat("bestellung"), d: p.bestelldatum || a.bestelldatum, q: "aus Phase „Bestellung“" },
     { t: "Rechnung gestellt", ok: !!(rech.datum || rech.ag || rech.uns), d: rech.datum, q: "Datum unter „Bearbeiten“" },
   ];
   if (st === "verloren") schritte.splice(2, 2, { t: "Abgesagt / verloren", ok: true, nein: true, d: a.abschluss, q: "aus Phase" });
@@ -4843,10 +4864,10 @@ function buildGfKarte(p) {
 const GA_INLINE_FELDER = [
   ["angebotsnr", "Angebots-Nr.", "text"], ["ansprechpartner", "Ansprechpartner Kunde", "text"],
   ["go", "Go / No-Go", "go"], ["revision", "Revision / Stand", "text"],
-  ["eingang", "Eingang Anfrage", "date"], ["bindefrist", "Bindefrist bis", "date"],
-  ["wiedervorlage", "Nachfassen am", "date"], ["letzter_kontakt", "Letzter Kontakt", "date"],
+  // Termine (Eingang, Nachfassen, Bindefrist, Letzter Kontakt, Bestelldatum) stehen seit Dez. 2026
+  // im Block "Angebot & Angebotstermine" des Projekts und werden über GA_FELD_MAP abgeglichen.
   ["wahrscheinlichkeit", "Wahrscheinlichkeit (%)", "number"], ["bestellnr", "Bestell-Nr. Kunde", "text"],
-  ["bestelldatum", "Bestelldatum", "date"], ["absagegrund", "Absagegrund", "absage"],
+  ["absagegrund", "Absagegrund", "absage"],
   ["ordner", "Ordner / Link", "text", "full"], ["notiz", "Notiz / Verlauf", "textarea", "full"],
 ];
 function buildGaInlineEditBlock(p) {
@@ -4925,19 +4946,16 @@ function buildGaInlineDisplay(p) {
     wrap.insertAdjacentHTML("beforeend", '<div class="kk-l">Noch nichts erfasst – unter „Bearbeiten“ eintragen.</div>');
     return wrap;
   }
-  const wv = gaDaysUntil(a.wiedervorlage);
+  // Termine stehen im Zeitstrahl/Angebotsblock des Projekts - hier nur die internen Angaben.
   const goTxt = a.go === "go" ? "Go" : (a.go === "nogo" ? "No-Go" : "offen");
   const html = [
     kvHtml("Angebots-Nr.", kkText(a.angebotsnr)),
     kvHtml("Go / No-Go", escapeHtml(goTxt)),
-    kvHtml("Nachfassen am", kkDatum(a.wiedervorlage), wv !== null && wv <= 0 && gaIsOpen(a) ? "kk-rot" : ""),
-    kvHtml("Bindefrist", kkDatum(a.bindefrist)),
-    kvHtml("Letzter Kontakt", kkDatum(a.letzter_kontakt)),
     kvHtml("Wahrscheinlichkeit", a.wahrscheinlichkeit ? escapeHtml(a.wahrscheinlichkeit) + " %" : '<span class="empty-dash">–</span>'),
     kvHtml("Ansprechpartner", kkText(a.ansprechpartner)),
     kvHtml("Revision", kkText(a.revision)),
   ];
-  if (a.bestellnr || a.bestelldatum) html.push(kvHtml("Bestellung", kkText([a.bestellnr, a.bestelldatum ? fmtDate(a.bestelldatum) : ""].filter(Boolean).join(" · "))));
+  if (a.bestellnr) html.push(kvHtml("Bestell-Nr.", kkText(a.bestellnr)));
   if (a.absagegrund) html.push(kvHtml("Absagegrund", kkText(a.absagegrund)));
   wrap.insertAdjacentHTML("beforeend", `<div class="kk-grid kk-grid-2">${html.join("")}</div>`);
   if (a.ordner) wrap.insertAdjacentHTML("beforeend", `<div class="kk-l" style="margin-top:6px">Ordner: <span class="kk-v">${escapeHtml(a.ordner)}</span></div>`);
@@ -4948,7 +4966,15 @@ function buildGaInlineDisplay(p) {
 // ---- Feldabgleich Projekt <-> Haupt-Angebotsvorgang im GF-Board ----
 // [Feld im GF-Vorgang, Feld im Projekt]. Das Projekt ist die Quelle; nur wenn im Projekt
 // noch nichts steht, wird einmalig aus dem Vorgang übernommen (damit nichts verloren geht).
-const GA_FELD_MAP = [["titel", "projekt"], ["kunde", "auftraggeber"], ["verantwortlich", "pl_innotech"], ["abgabefrist", "frist"], ["versanddatum", "angebotsdatum"]];
+const GA_FELD_MAP = [["titel", "projekt"], ["kunde", "auftraggeber"], ["verantwortlich", "pl_innotech"], ["abgabefrist", "frist"], ["versanddatum", "angebotsdatum"],
+  ["eingang", "anfrage_eingang"], ["letzter_kontakt", "letzter_kontakt"], ["wiedervorlage", "nachfassen"], ["bindefrist", "bindefrist"], ["bestelldatum", "bestelldatum"]];
+// Angebotstermine im Projekt (für alle sichtbar), in zeitlicher Reihenfolge - Formular und Zeitstrahl.
+const ANGEBOT_TERMINE = [
+  ["anfrage_eingang", "Eingang Anfrage", "Anfrage"], ["frist", "Abgabefrist", "Abgabefrist"],
+  ["angebotsdatum", "Angebot versendet am", "Versendet"], ["letzter_kontakt", "Letzter Kontakt", "Kontakt"],
+  ["nachfassen", "Nachfassen am", "Nachfassen"], ["bindefrist", "Bindefrist bis", "Bindefrist"],
+  ["bestelldatum", "Bestelldatum", "Bestellung"],
+];
 function gaFeldGesperrt(a) {
   const p = gaProjekt(a && a.projekt_id);
   return !!(p && p.ist_angebot && ((a.art || "angebot") === "angebot"));
@@ -5027,7 +5053,7 @@ function buildEditForm(p) {
   if (p.ist_angebot) {
     const angebotBlock = document.createElement("div");
     angebotBlock.className = "detail-block";
-    angebotBlock.innerHTML = "<h4>Angebot</h4>";
+    angebotBlock.innerHTML = "<h4>Angebot &amp; Angebotstermine</h4>";
     const aGrid = document.createElement("div");
     aGrid.className = "edit-grid";
 
@@ -5040,7 +5066,7 @@ function buildEditForm(p) {
     statusWrap.appendChild(statusSelect);
     aGrid.appendChild(statusWrap);
 
-    [["angebotsdatum","Angebot versendet am"],["frist","Abgabefrist"]].forEach(([key,label]) => {
+    ANGEBOT_TERMINE.forEach(([key,label]) => {
       const wrap = document.createElement("label");
       wrap.className = "edit-field";
       wrap.innerHTML = `<span>${label}</span>`;
@@ -7719,7 +7745,7 @@ function gaOpenModal(id, preset) {
     respAnzeige.style.display = gesperrt ? "" : "none";
     if (gesperrt) { respAnzeige.textContent = p.pl_innotech || "– (im Projekt: PL INNOTECH)"; respHidden.value = p.pl_innotech || respHidden.value; }
     lockInfo.style.display = gesperrt ? "" : "none";
-    lockInfo.textContent = gesperrt ? "🔗 Titel, Kunde, Verantwortlich, Abgabefrist, Versanddatum und Angebotswert kommen aus dem Projekt „" + projektAnzeigename(p) + "“ – bitte dort ändern." : "";
+    lockInfo.textContent = gesperrt ? "🔗 Titel, Kunde, Verantwortlich, Angebotswert und alle Angebotstermine (Eingang, Abgabefrist, Versand, Kontakt, Nachfassen, Bindefrist, Bestelldatum) kommen aus dem Projekt „" + projektAnzeigename(p) + "“ – bitte dort ändern." : "";
   }
   ov.querySelector('[data-k="art"]').addEventListener("change", gaSperreAnwenden);
   const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
@@ -7979,7 +8005,7 @@ function startTermine() {
   DATA.forEach(p => {
     if (p.ist_angebot) {
       const st = angebotStatusNorm(p.angebot_status);
-      if (st !== "bestellung" && st !== "verloren") add(p.frist, "Angebotsfrist", p, "angebot");
+      if (st !== "bestellung" && st !== "verloren") { if (!p.angebotsdatum) add(p.frist, "Angebotsfrist", p, "angebot"); add(p.nachfassen, "Angebot nachfassen", p, "angebot"); }
       return;
     }
     const n = naechsterProjektTermin(p);
@@ -7989,7 +8015,7 @@ function startTermine() {
       add(t.termin, "ToDo: " + (t.text || "").split("\n")[0].slice(0, 80) + (t.verantwortlich ? " (" + t.verantwortlich + ")" : ""), p, "todo");
     });
   });
-  if (gfSession) GF_ANGEBOTE.filter(gaIsOpen).forEach(a => {
+  if (gfSession) GF_ANGEBOTE.filter(a => gaIsOpen(a) && !gaFeldGesperrt(a)).forEach(a => { // Angebots-Projekte: Nachfassen steht schon oben (Projektfeld)
     const p = gaProjekt(a.projekt_id);
     if (a.wiedervorlage) add(a.wiedervorlage, "Angebot nachfassen: " + (a.titel || ""), p, "ga");
   });
