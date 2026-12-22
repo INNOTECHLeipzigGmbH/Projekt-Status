@@ -946,6 +946,67 @@ safe-buffer/index.js:
   .gf-edit-block h4 { color: var(--series-1); margin-top: 0; }
   .gf-edit-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; }
 
+  /* Neue Detailansicht: Kopfkarte, Phasenleiste, Zeitstrahl, GF-Karte */
+  .kopf-karte, .zs-block, .gf-karte { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+  .kopf-karte h4, .zs-block h4, .gf-karte h4 { margin-top: 0 !important; }
+  .kk-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .kk-titel { min-width: 0; }
+  .kk-nr { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 13px; margin-right: 6px; }
+  .kk-nr-fehlt { color: var(--status-critical); font-size: 11px; }
+  .kk-name { font-size: 17px; font-weight: 600; }
+  .kk-ag { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+  .kk-aktionen { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+  .kk-convert { font-size: 12px; padding: 5px 10px; }
+  .kk-phase { margin: 10px 0 8px; }
+  .kk-phasen { display: flex; flex-wrap: wrap; }
+  .kk-ph { flex: 1 1 100px; border: 1px solid var(--border); background: var(--surface-2, var(--surface-1)); color: var(--text-secondary); font-size: 12px; padding: 6px 6px; cursor: pointer; margin-left: -1px; }
+  .kk-ph:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .kk-ph:last-child { border-radius: 0 6px 6px 0; }
+  .kk-ph.verloren { flex: 0 1 110px; }
+  .kk-ph:hover { background: color-mix(in srgb, var(--ga-c) 12%, transparent); }
+  .kk-ph.done { background: color-mix(in srgb, var(--ga-c) 14%, transparent); color: var(--text-primary); }
+  .kk-ph.on { background: var(--ga-c); border-color: var(--ga-c); color: #fff; font-weight: 600; cursor: default; position: relative; z-index: 1; }
+  .kk-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .kk-lph { font-size: 12.5px; display: flex; gap: 8px; align-items: center; }
+  .kk-l { font-size: 11px; color: var(--text-muted); }
+  .kk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; }
+  .kk-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kk-grid-r { grid-template-columns: 1fr 2fr; margin-top: 10px; }
+  .kk-v { font-size: 13px; overflow-wrap: anywhere; }
+  .kk-rot .kk-v { color: var(--status-critical); font-weight: 600; }
+  .zs-count { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+  .zs-track { display: flex; align-items: flex-start; overflow-x: auto; padding: 2px 0 4px; position: relative; }
+  .zs-m { flex: 1 0 64px; text-align: center; position: relative; padding: 0 2px; }
+  .zs-m::before { content: ""; position: absolute; top: 6px; left: 0; right: 0; height: 1px; background: var(--border); }
+  .zs-dot { display: block; width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 4px; border: 2px solid var(--series-1); background: var(--surface-1); position: relative; box-sizing: border-box; }
+  .zs-m.vorbei .zs-dot { background: var(--series-1); }
+  .zs-m.leer .zs-dot { border-color: var(--border); }
+  .zs-m.flagged .zs-dot { border-color: var(--status-critical); }
+  .zs-label { display: block; font-size: 11px; color: var(--text-secondary); line-height: 1.25; }
+  .zs-datum { display: block; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  .zs-m.leer .zs-label, .zs-m.leer .zs-datum { color: var(--text-muted); }
+  .zs-heute { flex: 0 0 2px; align-self: stretch; background: var(--status-critical); margin: 0 2px; border-radius: 1px; opacity: .7; }
+  .gf-karte { border: 1px dashed var(--series-1); background: color-mix(in srgb, var(--series-1) 4%, var(--surface-1)); }
+  .gf-karte h4 { color: var(--series-1) !important; }
+  .gfk-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
+  .gfk-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+  .gfk-leg { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+  .gfk-leg i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  .gfk-step { display: flex; gap: 8px; font-size: 12.5px; margin-bottom: 6px; }
+  .gfk-ico { width: 16px; text-align: center; color: var(--text-muted); flex-shrink: 0; }
+  .gfk-step.ok .gfk-ico { color: var(--status-good, #2E8B4F); font-weight: 700; }
+  .gfk-step.nein .gfk-ico { color: var(--status-critical); }
+  .gfk-ga { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 4px; }
+  .gfk-ga h4 { font-size: 11px; color: var(--text-muted) !important; margin: 6px 0 4px !important; }
+  .partner-freitext { font-size: 12px; margin-top: 8px; }
+  .ga-lock-info { font-size: 12px; background: color-mix(in srgb, var(--series-1) 10%, transparent); border-radius: 6px; padding: 6px 10px; grid-column: 1 / -1; }
+  input.ga-locked { background: var(--page-plane); color: var(--text-secondary); }
+  .ga-locked-text { font-size: 13px; padding: 6px 0; display: inline-block; }
+  @media (max-width: 900px) {
+    .kk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gfk-cols { grid-template-columns: 1fr; }
+  }
+
   /* excel-style table */
   .excel-note { font-size: 12px; color: var(--text-muted); margin: -6px 0 14px; }
   .excel-scroll { overflow: auto; border: 1px solid var(--border); border-radius: 6px; max-height: 78vh; background: var(--surface-1); }
@@ -4069,10 +4130,25 @@ function fmtEUR(v) {
 // ---------- Partner (Identität) - für ALLE sichtbar/bearbeitbar, auch ohne GF-Login ----------
 // Name/Firma/E-Mail/Telefon/Nachunternehmer-Kennzeichnung. Die Wertaufteilung (Anteil je Partner)
 // ist bewusst NICHT Teil dieser Struktur - die liegt GF-only in buildPartnerWerteEditor/-Display.
+// Alle in irgendeinem Projekt angelegten Partner (für Vorschläge - Namen nur einmal tippen).
+function bekanntePartner() {
+  const map = new Map();
+  DATA.forEach(p => (Array.isArray(p.partner_liste) ? p.partner_liste : []).forEach(pt => {
+    const n = (pt.name || "").trim();
+    if (!n) return;
+    const alt = map.get(n) || {};
+    map.set(n, { name: n, firma: alt.firma || pt.firma || "", email: alt.email || pt.email || "", telefon: alt.telefon || pt.telefon || "" });
+  }));
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
 function buildPartnerListEditor(initialList, options = {}) {
   const showNachunternehmer = !!options.showNachunternehmer;
   const wrap = document.createElement("div");
   wrap.className = "partner-list-editor";
+  const dl = document.createElement("datalist");
+  dl.id = "partner-vorschlaege";
+  dl.innerHTML = bekanntePartner().map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.firma || "")}</option>`).join("");
+  wrap.appendChild(dl);
 
   let partners = Array.isArray(initialList) ? JSON.parse(JSON.stringify(initialList)) : [];
   partners.forEach(pt => { if (!pt.id) pt.id = newPartnerId(); });
@@ -4106,7 +4182,18 @@ function buildPartnerListEditor(initialList, options = {}) {
       nameInput.className = "partner-name-input";
       nameInput.placeholder = "Name *";
       nameInput.value = partner.name || "";
-      nameInput.addEventListener("input", () => { partners[idx].name = nameInput.value; sync(); });
+      nameInput.setAttribute("list", "partner-vorschlaege");
+      nameInput.addEventListener("input", () => {
+        partners[idx].name = nameInput.value;
+        // Bekannter Partner aus einem anderen Projekt gewählt -> Firma/Kontakt übernehmen (nur leere Felder).
+        const bekannt = bekanntePartner().find(b => b.name === nameInput.value.trim());
+        if (bekannt) {
+          [["firma", firmaInput], ["email", emailInput], ["telefon", telInput]].forEach(([k, el]) => {
+            if (!(partners[idx][k] || "").trim() && bekannt[k]) { partners[idx][k] = bekannt[k]; el.value = bekannt[k]; }
+          });
+        }
+        sync();
+      });
       row.appendChild(nameInput);
 
       const firmaInput = document.createElement("input");
@@ -4431,6 +4518,294 @@ function buildAblaufChecklisteDisplayBlock(status0) {
   return block;
 }
 
+// ---------- Neue Detailansicht (Dez. 2026): Kopfkarte, Phasenleiste, Zeitstrahl, GF-Karte ----------
+// Ziel: alle Stammdaten ohne "Bearbeiten" sichtbar, jede Angabe nur EINMAL eingeben.
+// Das Projekt ist die Quelle für Titel/Kunde/Verantwortlich/Frist/Versanddatum/Angebotswert des
+// zugehörigen GF-Angebotsvorgangs (siehe GA_FELD_MAP / gaFelderAusProjekt).
+const ZS_KURZ = {
+  kickoff_init: "Kick-off", lph2: "LPH 2", nachforderung: "Nachforderung", lph3: "LPH 3",
+  kostenberechnung: "Kostenberechnung", lph56: "LPH 5/6", versand: "Versand", angebotsruecklauf: "Angebotsrücklauf",
+  auswertung: "Auswertung", techn_biet: "Bietergespräch", wirtsch_vergaben: "Wirtsch. Vergabe", auftrag: "Auftrag",
+  baubeginn: "Baubeginn", bauende: "Bauende",
+};
+const ANGEBOT_PHASEN_REIHE = ["anfrage", "angebot", "verhandlung", "bestellung"];
+
+function kvHtml(label, wert, cls) {
+  return `<div class="kk-kv${cls ? " " + cls : ""}"><div class="kk-l">${escapeHtml(label)}</div><div class="kk-v">${wert}</div></div>`;
+}
+function kkText(s) { return s && String(s).trim() ? escapeHtml(String(s)) : '<span class="empty-dash">–</span>'; }
+function kkDatum(iso) { return iso ? escapeHtml(fmtDate(iso) || String(iso)) : '<span class="empty-dash">–</span>'; }
+
+function buildKopfKarte(p) {
+  const card = document.createElement("div");
+  card.className = "detail-block kopf-karte";
+  const nr = validProjektnummer(p);
+  const partnerNamen = (Array.isArray(p.partner_liste) ? p.partner_liste : []).map(pt => pt.firma ? `${pt.name} (${pt.firma})` : pt.name).filter(Boolean);
+  const partnerTxt = [partnerNamen.join(", "), (p.partner || "").trim()].filter(Boolean).join(" · ");
+  const st = angebotStatusNorm(p.angebot_status);
+  const offen = p.ist_angebot && st !== "bestellung" && st !== "verloren";
+  const fristD = parseValidIsoDate(p.frist);
+  const fristCls = offen && fristD && fristD < TODAY ? "kk-rot" : "";
+
+  card.innerHTML = `
+    <div class="kk-head">
+      <div class="kk-titel">
+        ${nr ? `<span class="kk-nr">${escapeHtml(nr)}</span>` : '<span class="kk-nr kk-nr-fehlt" title="Projektnummer fehlt">ohne Nr.</span>'}
+        <span class="kk-name">${escapeHtml(p.projekt || "")}</span>
+        <div class="kk-ag">Auftraggeber: ${kkText(p.auftraggeber)}</div>
+      </div>
+      <div class="kk-aktionen"></div>
+    </div>
+    <div class="kk-phase"></div>
+    <div class="kk-grid">
+      ${kvHtml("PL INNOTECH", kkText(p.pl_innotech))}
+      ${kvHtml("PL Zeichnung", kkText(p.pl_zeichnung))}
+      ${kvHtml("PL Kunde", kkText(p.pl_kaufland))}
+      ${kvHtml("Partner", kkText(partnerTxt))}
+      ${kvHtml("Projektbeginn", kkDatum(p.projektbeginn))}
+      ${kvHtml("Projektende", kkDatum(p.projektende))}
+      ${p.ist_angebot
+        ? kvHtml("Angebot versendet", kkDatum(p.angebotsdatum)) + kvHtml("Abgabefrist", kkDatum(p.frist), fristCls)
+        : kvHtml("Baubeginn", kkDatum(p.baubeginn)) + kvHtml("Bauende", kkDatum(p.bauende))}
+    </div>`;
+
+  const aktionen = card.querySelector(".kk-aktionen");
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "btn-edit";
+  editBtn.textContent = "✎ Bearbeiten";
+  editBtn.addEventListener("click", e => { e.stopPropagation(); editingId = p._id; renderTable(); });
+  aktionen.appendChild(editBtn);
+
+  const phase = card.querySelector(".kk-phase");
+  if (p.ist_angebot) {
+    const bar = document.createElement("div");
+    bar.className = "kk-phasen";
+    const curIdx = ANGEBOT_PHASEN_REIHE.indexOf(st);
+    ANGEBOT_STATUS_OPTIONS.forEach(o => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const idx = ANGEBOT_PHASEN_REIHE.indexOf(o.value);
+      b.className = "kk-ph" + (o.value === st ? " on" : (curIdx >= 0 && idx >= 0 && idx < curIdx ? " done" : "")) + (o.value === "verloren" ? " verloren" : "");
+      b.style.setProperty("--ga-c", o.color);
+      b.textContent = o.label;
+      b.title = o.value === st ? "Aktuelle Phase" : `Phase auf „${o.label}“ setzen`;
+      b.addEventListener("click", e => { e.stopPropagation(); angebotPhaseSetzen(p, o.value); });
+      bar.appendChild(b);
+    });
+    phase.appendChild(bar);
+    const hint = document.createElement("div");
+    hint.className = "kk-hint";
+    hint.textContent = gfSession
+      ? "Ein Klick setzt die Phase. Sie gilt zugleich im GF-Angebotsboard."
+      : "Ein Klick setzt die Phase. Das GF-Angebotsboard zieht beim nächsten GF-Login nach.";
+    phase.appendChild(hint);
+    if (st === "bestellung") {
+      const conv = document.createElement("button");
+      conv.type = "button";
+      conv.className = "btn-primary kk-convert";
+      conv.textContent = "✓ Als Projekt fortführen (LPH 0)";
+      conv.addEventListener("click", e => { e.stopPropagation(); angebotZuProjekt(p); });
+      aktionen.prepend(conv);
+    }
+  } else {
+    const lph = document.createElement("div");
+    lph.className = "kk-lph";
+    lph.innerHTML = '<span class="kk-l">Aktuelle Leistungsphase</span> ';
+    lph.appendChild(lphBadge(p.aktuelle_lph));
+    phase.appendChild(lph);
+  }
+  return card;
+}
+
+// Phase direkt in der Kopfkarte setzen: speichert im Projekt und (mit GF-Login) im Angebotsboard.
+async function angebotPhaseSetzen(p, status) {
+  if (angebotStatusNorm(p.angebot_status) === status) return;
+  const alt = { s: p.angebot_status, at: p.angebot_status_at };
+  try {
+    await setProjektAngebotStatus(p, status);
+  } catch (err) {
+    p.angebot_status = alt.s; p.angebot_status_at = alt.at;
+    alert("Speichern fehlgeschlagen: " + err.message);
+    return;
+  }
+  if (gfSession) {
+    try { await gaPhaseAusProjekt(p); } catch (err) { console.error("Angebots-Board-Abgleich:", err); }
+  }
+  renderTable();
+  if (typeof renderAngeboteBoard === "function") renderAngeboteBoard();
+  if (typeof renderStart === "function") renderStart();
+  if (gfSession && typeof renderGFAngebote === "function") renderGFAngebote();
+}
+
+// Zeitstrahl aller Projekttermine (Kick-off bis Bauende) - auch leere Termine werden grau gezeigt.
+function buildZeitstrahlBlock(p) {
+  const block = document.createElement("div");
+  block.className = "detail-block zs-block";
+  const gesetzt = MILESTONE_ORDER.filter(k => p[k] !== null && p[k] !== undefined && p[k] !== "").length;
+  block.innerHTML = `<h4>Zeitstrahl <span class="zs-count">${gesetzt}/${MILESTONE_ORDER.length} Termine</span></h4>`;
+  const track = document.createElement("div");
+  track.className = "zs-track";
+  let heuteGesetzt = false;
+  const flagged = p._flagged_red || [];
+  MILESTONE_ORDER.forEach(key => {
+    const raw = p[key];
+    const d = parseValidIsoDate(raw);
+    const leer = raw === null || raw === undefined || raw === "";
+    if (!heuteGesetzt && d && d >= TODAY) {
+      heuteGesetzt = true;
+      const h = document.createElement("div");
+      h.className = "zs-heute";
+      h.title = "heute";
+      track.appendChild(h);
+    }
+    const m = document.createElement("div");
+    m.className = "zs-m" + (leer ? " leer" : (d && d < TODAY ? " vorbei" : " geplant")) + (flagged.includes(key) ? " flagged" : "");
+    m.title = FIELD_LABELS[key] || key;
+    const datum = leer ? "–" : (raw === "?" ? "unklar" : (d ? d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }) : String(raw)));
+    m.innerHTML = `<span class="zs-dot"></span><span class="zs-label">${escapeHtml(ZS_KURZ[key] || FIELD_LABELS[key] || key)}</span><span class="zs-datum">${escapeHtml(datum)}</span>`;
+    track.appendChild(m);
+  });
+  block.appendChild(track);
+  const note = document.createElement("div");
+  note.className = "kk-hint";
+  note.textContent = "Gefüllt = erledigt, Ring = geplant, grau = noch kein Datum. Termine trägst du unter „Bearbeiten“ ein.";
+  block.appendChild(note);
+  return block;
+}
+
+// Haupt-Angebotsvorgang eines Projekts im GF-Board (Art "Angebot", zuletzt geändert).
+function gaHauptVorgaenge(p) {
+  return GF_ANGEBOTE.filter(a => a.projekt_id === p._id && (a.art || "angebot") === "angebot");
+}
+function gaHauptVorgang(p) {
+  return gaHauptVorgaenge(p).sort((x, y) => (y._updated_at || "").localeCompare(x._updated_at || ""))[0] || null;
+}
+
+// Ablauf (früher Häkchen-Matrix AG/uns) - wird aus Phase und Daten abgeleitet; nur das
+// Rechnungsdatum wird noch eingetragen (gespeichert in gf.ablauf_status.rechnung.datum).
+function ablaufSchritte(p, gf) {
+  const a = gaHauptVorgang(p) || {};
+  const alt = (gf && gf.ablauf_status && typeof gf.ablauf_status === "object") ? gf.ablauf_status : {};
+  const hat = k => !!(alt[k] && (alt[k].ag || alt[k].uns));
+  const st = p.ist_angebot ? angebotStatusNorm(p.angebot_status) : "bestellung";
+  const idx = ANGEBOT_PHASEN_REIHE.indexOf(st);
+  const rech = alt.rechnung || {};
+  const schritte = [
+    { t: "Anfrage liegt bei uns vor", ok: true, d: a.eingang, q: "aus Phase und „Eingang Anfrage“" },
+    { t: "Honorarangebot liegt beim AG", ok: !!p.angebotsdatum || idx >= 1 || hat("honorar") || hat("angebotsabfrage"), d: p.angebotsdatum || a.versanddatum, q: "aus „Angebot versendet“" },
+    { t: "Vertrag / Bestellung liegt bei uns vor", ok: idx >= 3 || hat("vertrag") || hat("bestellung"), d: a.bestelldatum, q: "aus Phase „Bestellung“" },
+    { t: "Rechnung gestellt", ok: !!(rech.datum || rech.ag || rech.uns), d: rech.datum, q: "Datum unter „Bearbeiten“" },
+  ];
+  if (st === "verloren") schritte.splice(2, 2, { t: "Abgesagt / verloren", ok: true, nein: true, d: a.abschluss, q: "aus Phase" });
+  return schritte;
+}
+
+function buildGfKarte(p) {
+  const gf = GF_PROJEKT_NOTIZEN[p._id] || {};
+  const card = document.createElement("div");
+  card.className = "detail-block gf-block gf-karte";
+  const wert = gaNum(gf.auftragswert), kosten = gaNum(gf.kosten), marge = gaNum(gf.marge);
+  const pct = wert && marge !== null ? ` <span class="kk-l">(${Math.round(marge / wert * 100)} %)</span>` : "";
+  card.innerHTML = `<h4>🔒 Geschäftsführung intern</h4>
+    <div class="gfk-cols">
+      <div class="gfk-links">
+        <div class="kk-grid kk-grid-3">
+          ${kvHtml(p.ist_angebot ? "Angebotswert INNOTECH" : "Auftragswert INNOTECH", `<b>${fmtEUR(gf.auftragswert)}</b>`)}
+          ${kvHtml("Kosten", fmtEUR(gf.kosten))}
+          ${kvHtml("Marge", fmtEUR(gf.marge) + pct)}
+        </div>
+        <div class="gfk-wa"></div>
+        <div class="kk-grid kk-grid-r">
+          ${kvHtml("Risiko", kkText(gf.risiko))}
+          ${kvHtml("GF-Notiz", gf.notiz && gf.notiz.trim() ? `<span class="gf-notiz-display">${escapeHtml(gf.notiz)}</span>` : '<span class="empty-dash">–</span>')}
+        </div>
+      </div>
+      <div class="gfk-rechts">
+        <div class="kk-l" style="margin-bottom:6px">Ablauf (füllt sich von selbst)</div>
+        <div class="gfk-ablauf"></div>
+      </div>
+    </div>`;
+  // Wertaufteilung kompakt als Balken + Legende
+  const wa = card.querySelector(".gfk-wa");
+  const liste = Array.isArray(p.partner_liste) ? p.partner_liste : [];
+  const werteById = {};
+  (Array.isArray(gf.partner_werte) ? gf.partner_werte : []).forEach(w => { if (w && w.id) werteById[w.id] = gaNum(w.anteil); });
+  const teile = [{ n: "INNOTECH", v: wert || 0 }].concat(liste.map(pt => ({ n: pt.name || "Partner", v: werteById[pt.id] || 0 }))).filter(t => t.v > 0);
+  const summe = computeWertSumme(gf.auftragswert, gf.partner_werte);
+  if (teile.length > 1) {
+    const farben = ["#0BA1E2", "#2E8B4F", "#C98A12", "#7F77DD", "#C1443B", "#888780"];
+    wa.innerHTML = `<div class="kk-l" style="margin:10px 0 4px">Wertaufteilung · gesamt ${fmtEUR(summe)}</div>`
+      + `<div class="gfk-bar">${teile.map((t, i) => `<span style="flex:${t.v};background:${farben[i % farben.length]}" title="${escapeHtml(t.n)}: ${escapeHtml(fmtEUR(t.v))}"></span>`).join("")}</div>`
+      + `<div class="gfk-leg">${teile.map((t, i) => `<span><i style="background:${farben[i % farben.length]}"></i>${escapeHtml(t.n)} ${escapeHtml(fmtEUR(t.v))}</span>`).join("")}</div>`;
+  } else if (liste.length) {
+    wa.innerHTML = `<div class="kk-l" style="margin-top:10px">Wertaufteilung: noch keine Partneranteile eingetragen.</div>`;
+  }
+  const abl = card.querySelector(".gfk-ablauf");
+  ablaufSchritte(p, gf).forEach(s => {
+    const row = document.createElement("div");
+    row.className = "gfk-step" + (s.ok ? " ok" : "") + (s.nein ? " nein" : "");
+    row.innerHTML = `<span class="gfk-ico">${s.nein ? "✕" : (s.ok ? "✓" : "○")}</span><div><div>${escapeHtml(s.t)}</div><div class="kk-l">${escapeHtml(s.q)}${s.d ? " · " + escapeHtml(fmtDate(s.d) || s.d) : ""}</div></div>`;
+    abl.appendChild(row);
+  });
+  // Angebote & Nachträge aus dem GF-Board kompakt darunter
+  const gaBlock = buildGaProjektBlock(p);
+  gaBlock.classList.remove("detail-block", "gf-block");
+  gaBlock.classList.add("gfk-ga");
+  card.querySelector(".gfk-rechts").appendChild(gaBlock);
+  return card;
+}
+
+// ---- Feldabgleich Projekt <-> Haupt-Angebotsvorgang im GF-Board ----
+// [Feld im GF-Vorgang, Feld im Projekt]. Das Projekt ist die Quelle; nur wenn im Projekt
+// noch nichts steht, wird einmalig aus dem Vorgang übernommen (damit nichts verloren geht).
+const GA_FELD_MAP = [["titel", "projekt"], ["kunde", "auftraggeber"], ["verantwortlich", "pl_innotech"], ["abgabefrist", "frist"], ["versanddatum", "angebotsdatum"]];
+function gaFeldGesperrt(a) {
+  const p = gaProjekt(a && a.projekt_id);
+  return !!(p && p.ist_angebot && ((a.art || "angebot") === "angebot"));
+}
+async function patchProjektDaten(p, patch) {
+  const now = new Date().toISOString();
+  const r = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}&select=data`, { headers: HEADERS });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const [row] = await r.json();
+  if (!row) throw new Error("Projekt nicht gefunden");
+  const data = { ...row.data, ...patch };
+  const res = await fetch(`${REST}?id=eq.${encodeURIComponent(p._id)}`, {
+    method: "PATCH",
+    headers: { ...HEADERS, Prefer: "return=minimal" },
+    body: JSON.stringify({ data, updated_at: now }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  Object.assign(p, patch, { _updated_at: now });
+}
+async function projektFelderAusGa(p) {
+  const a = gaHauptVorgang(p);
+  if (!a || !p.ist_angebot) return;
+  const patch = {};
+  GA_FELD_MAP.forEach(([ak, pk]) => {
+    if (pk === "projekt") return; // Projektname nie überschreiben
+    if (!(p[pk] && String(p[pk]).trim()) && a[ak] && String(a[ak]).trim()) patch[pk] = String(a[ak]).trim();
+  });
+  if (Object.keys(patch).length) await patchProjektDaten(p, patch);
+  const gf = GF_PROJEKT_NOTIZEN[p._id] || {};
+  if (gaNum(gf.auftragswert) === null && gaNum(a.wert) !== null) await saveGFProjektNotiz(p._id, { auftragswert: gaNum(a.wert) });
+}
+async function gaFelderAusProjekt(p) {
+  if (!gfSession || !p.ist_angebot) return;
+  const gf = GF_PROJEKT_NOTIZEN[p._id] || {};
+  for (const a of gaHauptVorgaenge(p)) {
+    let changed = false;
+    GA_FELD_MAP.forEach(([ak, pk]) => {
+      const pv = p[pk] === null || p[pk] === undefined ? "" : String(p[pk]).trim();
+      if (pv && String(a[ak] ?? "").trim() !== pv) { a[ak] = pv; changed = true; }
+    });
+    const w = gaNum(gf.auftragswert);
+    if (w !== null && gaNum(a.wert) !== w) { a.wert = String(w); changed = true; }
+    if (changed) await gaSave(a, false);
+  }
+}
+
 // ---------- Edit form ----------
 function buildEditForm(p) {
   const form = document.createElement("div");
@@ -4476,7 +4851,7 @@ function buildEditForm(p) {
     statusWrap.appendChild(statusSelect);
     aGrid.appendChild(statusWrap);
 
-    [["angebotsdatum","Angebotsdatum"],["frist","Frist"]].forEach(([key,label]) => {
+    [["angebotsdatum","Angebot versendet am"],["frist","Abgabefrist"]].forEach(([key,label]) => {
       const wrap = document.createElement("label");
       wrap.className = "edit-field";
       wrap.innerHTML = `<span>${label}</span>`;
@@ -4689,10 +5064,36 @@ function buildEditForm(p) {
     refreshGfSumme();
     gfBlock.appendChild(gfPartnerBlockEdit);
 
-    const gfAblaufBlockEdit = document.createElement("div");
-    gfAblaufBlockEdit.innerHTML = "<h4 style='margin-top:14px;'>Ablauf-Status (AG / uns)</h4>";
-    gfAblaufBlockEdit.appendChild(buildAblaufChecklisteEditor(gf.ablauf_status, { dataAttr: "gfKey", dataName: "gf_ablauf_status" }));
-    gfBlock.appendChild(gfAblaufBlockEdit);
+    // Ablauf: Anfrage/Honorarangebot/Bestellung ergeben sich aus Phase und Daten (siehe GF-Karte).
+    // Eingetragen wird hier nur noch das Rechnungsdatum - alte Häkchen bleiben im JSON erhalten.
+    const ablaufAlt = (gf.ablauf_status && typeof gf.ablauf_status === "object") ? JSON.parse(JSON.stringify(gf.ablauf_status)) : {};
+    const ablaufHidden = document.createElement("input");
+    ablaufHidden.type = "hidden";
+    ablaufHidden.dataset.gfKey = "gf_ablauf_status";
+    ablaufHidden.value = JSON.stringify(ablaufAlt);
+    gfBlock.appendChild(ablaufHidden);
+    const gfRow = document.createElement("div");
+    gfRow.className = "gf-edit-grid";
+    const rechWrap = document.createElement("label");
+    rechWrap.className = "edit-field";
+    rechWrap.innerHTML = "<span>Rechnung gestellt am</span>";
+    const rechInput = document.createElement("input");
+    rechInput.type = "date";
+    rechInput.value = (ablaufAlt.rechnung && ablaufAlt.rechnung.datum) || "";
+    rechInput.addEventListener("change", () => {
+      const r = { ...(ablaufAlt.rechnung || {}), datum: rechInput.value || null };
+      if (!rechInput.value) { r.ag = false; r.uns = false; }
+      ablaufAlt.rechnung = r;
+      ablaufHidden.value = JSON.stringify(ablaufAlt);
+    });
+    rechWrap.appendChild(rechInput);
+    gfRow.appendChild(rechWrap);
+    gfBlock.appendChild(gfRow);
+    const ablaufNote = document.createElement("p");
+    ablaufNote.className = "section-note";
+    ablaufNote.style.margin = "4px 0 8px";
+    ablaufNote.textContent = "Anfrage, Honorarangebot und Bestellung ergeben sich aus Phase und „Angebot versendet“ – hier nichts doppelt eintragen.";
+    gfBlock.appendChild(ablaufNote);
 
     const riskWrap = document.createElement("label");
     riskWrap.className = "edit-field";
@@ -4706,7 +5107,7 @@ function buildEditForm(p) {
       riskSelect.appendChild(opt);
     });
     riskWrap.appendChild(riskSelect);
-    gfBlock.appendChild(riskWrap);
+    gfRow.appendChild(riskWrap);
 
     const notizWrap = document.createElement("label");
     notizWrap.className = "edit-field";
@@ -5507,7 +5908,7 @@ function tlMeasure(forceToday) {
   const trackEl = document.getElementById("tl-track");
   const handleEl = document.getElementById("tl-handle");
   const rangeEl = document.getElementById("tl-range-label");
-  if (!th || !trackEl) return;
+  if (!th || !trackEl || !TL.min) return; // vor dem ersten Laden der Daten noch nichts zu messen
   TL.viewport = th.clientWidth;
   if (!TL.viewport) return; // Spalte gerade ausgeblendet (Nur Liste / anderer Tab)
   TL.range = Math.max(0, TL.width - TL.viewport);
@@ -5674,6 +6075,8 @@ function renderTable() {
             }
             if (gfSession) {
               await saveGFProjektNotiz(p._id, readGFEditForm(form));
+              // Titel/Kunde/Verantwortlich/Frist/Versanddatum/Wert in den GF-Angebotsvorgang übernehmen
+              try { await gaFelderAusProjekt(DATA[idx]); } catch (err) { console.error("Angebots-Felder-Abgleich:", err); }
             }
             editingId = null;
             sortDataArray(DATA);
@@ -5685,76 +6088,15 @@ function renderTable() {
         }
       });
     } else {
-      const header = document.createElement("div");
-      header.className = "detail-header";
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "btn-edit";
-      editBtn.textContent = "✎ Bearbeiten";
-      editBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        editingId = p._id;
-        renderTable();
-      });
-      header.appendChild(editBtn);
-      inner.appendChild(header);
-
-      if (p.ist_angebot) {
-        const angebotInfo = document.createElement("div");
-        angebotInfo.className = "detail-block";
-        angebotInfo.innerHTML = "<h4>Angebot</h4>";
-        const infoLine = document.createElement("div");
-        infoLine.style.display = "flex";
-        infoLine.style.gap = "8px";
-        infoLine.style.alignItems = "center";
-        infoLine.style.marginBottom = "6px";
-        infoLine.appendChild(angebotStatusChip(p.angebot_status));
-        angebotInfo.appendChild(infoLine);
-        const dGrid = document.createElement("div");
-        dGrid.className = "gf-kv-grid";
-        dGrid.innerHTML = `
-          <span class="gf-kv-label">Angebotsdatum</span><span>${fmtDate(p.angebotsdatum) || "–"}</span>
-          <span class="gf-kv-label">Frist</span><span>${fmtDate(p.frist) || "–"}</span>
-        `;
-        angebotInfo.appendChild(dGrid);
-        inner.appendChild(angebotInfo);
-      }
+      inner.appendChild(buildKopfKarte(p));
+      inner.appendChild(buildZeitstrahlBlock(p));
+      if (gfSession) inner.appendChild(buildGfKarte(p));
 
       inner.appendChild(buildToolTiles(p));
 
       const cols = document.createElement("div");
       cols.className = "detail-cols";
       cols.appendChild(buildVgToggleBar());
-
-      const milestoneBlock = document.createElement("div");
-      milestoneBlock.className = "detail-block";
-      milestoneBlock.innerHTML = "<h4>Termine</h4>";
-      if (p.projektbeginn || p.projektende) {
-        const pzGrid = document.createElement("div");
-        pzGrid.className = "gf-kv-grid";
-        pzGrid.style.marginBottom = "8px";
-        pzGrid.innerHTML = `
-          <span class="gf-kv-label">Projektbeginn</span><span>${fmtDate(p.projektbeginn) || "–"}</span>
-          <span class="gf-kv-label">Projektende</span><span>${fmtDate(p.projektende) || "–"}</span>
-        `;
-        milestoneBlock.appendChild(pzGrid);
-      }
-      const mList = document.createElement("div");
-      mList.className = "milestone-list";
-      let anyMilestone = false;
-      MILESTONE_ORDER.forEach(key => {
-        const v = p[key];
-        if (v === null || v === undefined || v === "") return;
-        anyMilestone = true;
-        const row = document.createElement("div");
-        const isFlagged = (p._flagged_red || []).includes(key);
-        row.className = "milestone" + (isFlagged ? " flagged" : "");
-        const dateStr = v === "?" ? "unklar (?)" : (fmtDate(v) || v);
-        row.innerHTML = `<span class="milestone-name">${FIELD_LABELS[key]}</span><span class="milestone-date">${dateStr}</span>`;
-        mList.appendChild(row);
-      });
-      if (!anyMilestone) mList.innerHTML = '<span class="empty-dash">Noch keine Termine erfasst.</span>';
-      milestoneBlock.appendChild(mList);
 
       const checklistBlock = document.createElement("div");
       checklistBlock.className = "detail-block";
@@ -5770,13 +6112,15 @@ function renderTable() {
       });
       checklistBlock.appendChild(cGrid);
 
-      if (p.partner) {
-        checklistBlock.innerHTML += `<h4>Partner (Freitext)</h4><div style="font-size:12px;">${escapeHtml(p.partner)}</div>`;
+      const partnerBlock = buildPartnerListDisplayBlock(p.partner_liste, { showNachunternehmer: !p.ist_angebot });
+      if (p.partner && p.partner.trim()) {
+        const ft = document.createElement("div");
+        ft.className = "partner-freitext";
+        ft.innerHTML = `<span class="kk-l">Freitext:</span> ${escapeHtml(p.partner)}`;
+        partnerBlock.appendChild(ft);
       }
-
-      cols.appendChild(milestoneBlock);
+      cols.appendChild(partnerBlock);
       cols.appendChild(checklistBlock);
-      cols.appendChild(buildPartnerListDisplayBlock(p.partner_liste, { showNachunternehmer: !p.ist_angebot }));
       cols.appendChild(buildTerminplanBlock(p));
       if (vgAnsicht === "neu") {
         cols.appendChild(buildApBlock(p));
@@ -5838,43 +6182,6 @@ function renderTable() {
       cols.appendChild(innoBlock);
       }
 
-      if (gfSession) {
-        const gf = GF_PROJEKT_NOTIZEN[p._id] || {};
-        const wertLabel = p.ist_angebot ? "Angebotswert INNOTECH" : "Auftragswert INNOTECH";
-        const wertGesamtLabel = p.ist_angebot ? "Angebotswert gesamt" : "Auftragswert gesamt";
-        const gfBlock = document.createElement("div");
-        gfBlock.className = "detail-block gf-block";
-        gfBlock.innerHTML = "<h4>🔒 Geschäftsführung</h4>";
-        const note = document.createElement("p");
-        note.className = "gf-block-note";
-        note.textContent = "Nur für angemeldete Geschäftsführung sichtbar.";
-        gfBlock.appendChild(note);
-        const kv = document.createElement("div");
-        kv.className = "gf-kv-grid";
-        kv.innerHTML = `
-          <span class="gf-kv-label">${wertLabel}</span><span>${fmtEUR(gf.auftragswert)}</span>
-          <span class="gf-kv-label">${wertGesamtLabel}</span><span>${fmtEUR(computeWertSumme(gf.auftragswert, gf.partner_werte))}</span>
-          <span class="gf-kv-label">Kosten</span><span>${fmtEUR(gf.kosten)}</span>
-          <span class="gf-kv-label">Marge</span><span>${fmtEUR(gf.marge)}</span>
-          <span class="gf-kv-label">Risiko</span><span>${gf.risiko || "–"}</span>
-        `;
-        gfBlock.appendChild(kv);
-        if (gf.notiz && gf.notiz.trim()) {
-          const notizEl = document.createElement("div");
-          notizEl.className = "gf-notiz-display";
-          notizEl.textContent = gf.notiz;
-          gfBlock.appendChild(notizEl);
-        }
-        cols.appendChild(gfBlock);
-        cols.appendChild(buildGaProjektBlock(p));
-        const gfPartnerBlock = buildPartnerWerteDisplayBlock(p.partner_liste, gf.auftragswert, gf.partner_werte);
-        gfPartnerBlock.classList.add("gf-block");
-        cols.appendChild(gfPartnerBlock);
-        const gfAblaufBlock = buildAblaufChecklisteDisplayBlock(gf.ablauf_status);
-        gfAblaufBlock.classList.add("gf-block");
-        gfAblaufBlock.querySelector("h4").textContent = "🔒 " + gfAblaufBlock.querySelector("h4").textContent;
-        cols.appendChild(gfAblaufBlock);
-      }
 
       inner.appendChild(cols);
 
@@ -6546,7 +6853,8 @@ async function saveGFProjektNotiz(projectId, fields) {
     body: JSON.stringify(payload),
   });
   if (!res.ok) throw new Error("HTTP " + res.status);
-  GF_PROJEKT_NOTIZEN[projectId] = payload;
+  // Teil-Updates (z.B. nur auftragswert) dürfen die übrigen Felder im Zwischenspeicher nicht verlieren.
+  GF_PROJEKT_NOTIZEN[projectId] = { ...(GF_PROJEKT_NOTIZEN[projectId] || {}), ...payload };
 }
 
 // GF-Themen und die Login/Logout-Anzeige sind jetzt Teil der normalen Dashboard-Seite
@@ -6996,6 +7304,9 @@ async function gaSyncMitProjekten() {
       if (projektNeuer) await gaPhaseAusProjekt(p);
       else if (p.angebot_status !== (a.phase || "anfrage")) await setProjektAngebotStatus(p, a.phase || "anfrage");
     } catch (err) { console.error("Angebots-Abgleich fehlgeschlagen:", p._id, err); }
+    // Stammdaten: leere Projektfelder einmalig aus dem Vorgang füllen, danach gilt das Projekt.
+    try { await projektFelderAusGa(p); await gaFelderAusProjekt(p); }
+    catch (err) { console.error("Angebots-Felder-Abgleich fehlgeschlagen:", p._id, err); }
   }
 }
 
@@ -7186,7 +7497,41 @@ function gaOpenModal(id, preset) {
       <button type="button" class="btn-primary ga-ok">Speichern</button>
     </div></div>`;
   const respHidden = { value: a.verantwortlich || "" };
-  ov.querySelector('[data-slot="resp"]').replaceWith(buildMultiSelect(INNOTECH_MITARBEITER, respHidden.value, csv => { respHidden.value = csv; }, "– Verantwortlich –"));
+  const respSlot = ov.querySelector('[data-slot="resp"]');
+  const respMs = buildMultiSelect(INNOTECH_MITARBEITER, respHidden.value, csv => { respHidden.value = csv; }, "– Verantwortlich –");
+  respSlot.replaceWith(respMs);
+  // Angebot eines Angebots-Projekts: Stammdaten kommen aus dem Projekt (nur dort pflegen).
+  const lockInfo = document.createElement("div");
+  lockInfo.className = "ga-lock-info full";
+  ov.querySelector(".ga-form").prepend(lockInfo);
+  const respAnzeige = document.createElement("span");
+  respAnzeige.className = "ga-locked-text";
+  respMs.after(respAnzeige);
+  function gaSperreAnwenden() {
+    const pid = ov.querySelector('[data-k="projekt_id"]').value;
+    const art = ov.querySelector('[data-k="art"]').value;
+    const gesperrt = gaFeldGesperrt({ projekt_id: pid, art });
+    const p = gesperrt ? gaProjekt(pid) : null;
+    GA_FELD_MAP.forEach(([ak, pk]) => {
+      const el = ov.querySelector(`[data-k="${ak}"]`);
+      if (!el) return;
+      el.readOnly = gesperrt;
+      el.classList.toggle("ga-locked", gesperrt);
+      if (gesperrt && p[pk]) el.value = p[pk];
+    });
+    const wertEl = ov.querySelector('[data-k="wert"]');
+    const gfW = p ? gaNum((GF_PROJEKT_NOTIZEN[p._id] || {}).auftragswert) : null;
+    const wertSperre = gesperrt && gfW !== null;
+    wertEl.readOnly = wertSperre;
+    wertEl.classList.toggle("ga-locked", wertSperre);
+    if (wertSperre) wertEl.value = gfW;
+    respMs.style.display = gesperrt ? "none" : "";
+    respAnzeige.style.display = gesperrt ? "" : "none";
+    if (gesperrt) { respAnzeige.textContent = p.pl_innotech || "– (im Projekt: PL INNOTECH)"; respHidden.value = p.pl_innotech || respHidden.value; }
+    lockInfo.style.display = gesperrt ? "" : "none";
+    lockInfo.textContent = gesperrt ? "🔗 Titel, Kunde, Verantwortlich, Abgabefrist, Versanddatum und Angebotswert kommen aus dem Projekt „" + projektAnzeigename(p) + "“ – bitte dort ändern." : "";
+  }
+  ov.querySelector('[data-k="art"]').addEventListener("change", gaSperreAnwenden);
   const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
   const onKey = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
@@ -7202,7 +7547,9 @@ function gaOpenModal(id, preset) {
     if (!t.value.trim()) t.value = p.projekt || "";
     if (!k.value.trim()) k.value = p.auftraggeber || "";
     if (!p.ist_angebot) ov.querySelector('[data-k="art"]').value = "nachtrag";
+    gaSperreAnwenden();
   });
+  gaSperreAnwenden();
   const del = ov.querySelector(".ga-del");
   if (del) del.addEventListener("click", async () => {
     if (!confirm("Diesen Angebotsvorgang wirklich löschen? Das lässt sich nicht rückgängig machen.")) return;
@@ -7571,7 +7918,11 @@ function abDropTarget(el, status) {
     const alt = { s: p.angebot_status, at: p.angebot_status_at };
     p.angebot_status = status;
     renderAngeboteBoard();
-    try { await setProjektAngebotStatus(p, status); renderTable(); renderStart(); }
+    try {
+      await setProjektAngebotStatus(p, status);
+      if (gfSession) { try { await gaPhaseAusProjekt(p); } catch (err) { console.error("Angebots-Board-Abgleich:", err); } }
+      renderTable(); renderStart();
+    }
     catch (err) { p.angebot_status = alt.s; p.angebot_status_at = alt.at; renderAngeboteBoard(); alert("Speichern fehlgeschlagen: " + err.message); }
   });
 }
