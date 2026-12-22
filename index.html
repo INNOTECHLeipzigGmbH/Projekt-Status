@@ -1003,6 +1003,13 @@ safe-buffer/index.js:
   .gfk-ga { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 4px; }
   .gfk-ga h4 { font-size: 11px; color: var(--text-muted) !important; margin: 6px 0 4px !important; }
   .partner-freitext { font-size: 12px; margin-top: 8px; }
+  .plk-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; padding: 8px 10px; margin: 6px 0 8px; border: 1px solid var(--border); border-left: 3px solid #6b7280; border-radius: 0; background: var(--surface-1); }
+  .plk-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+  .plk-name { font-weight: 600; }
+  .plk-info { color: var(--text-secondary); }
+  .plk-ok { font-size: 11px; color: var(--series-1); margin-left: auto; }
+  .plk-aktionen { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+  .plk-drop { padding: 4px 10px; font-size: 11px; }
   .ga-lock-info { font-size: 12px; background: color-mix(in srgb, var(--series-1) 10%, transparent); border-radius: 6px; padding: 6px 10px; grid-column: 1 / -1; }
   input.ga-locked { background: var(--page-plane); color: var(--text-secondary); }
   .ga-locked-text { font-size: 13px; padding: 6px 0; display: inline-block; }
@@ -3577,6 +3584,65 @@ async function createAnsprechpartner(parentId, kontaktInput, gewerk, ctx = PROJE
   const [row] = await res.json();
   if (!ctx.cache[parentId]) ctx.cache[parentId] = [];
   ctx.cache[parentId].push(row);
+  // PL Kunde: Ansprechpartner (Gewerk "PL Kunde") und das Projektfeld pl_kaufland bleiben eins -
+  // der Name wird ins Projekt übernommen, damit er nicht doppelt eingetragen werden muss.
+  if (gewerk === "PL Kunde" && ctx === PROJEKT_AP_CTX) {
+    const p = DATA.find(x => x._id === parentId);
+    if (p && (p.pl_kaufland || "").trim() !== kontakt.name.trim()) {
+      try { await patchProjektDaten(p, { pl_kaufland: kontakt.name.trim() }); }
+      catch (err) { console.error("PL Kunde ins Projekt übernehmen:", err); }
+    }
+  }
+}
+
+// Verknüpfter Kontakt für "PL Kunde" (Ansprechpartner mit Gewerk "PL Kunde") oder null.
+function plKundeKontakt(p) {
+  const row = (ANSPRECHPARTNER[p._id] || []).find(a => a.gewerk === "PL Kunde" && KONTAKTE_BY_ID[a.kontakt_id]);
+  return row ? KONTAKTE_BY_ID[row.kontakt_id] : null;
+}
+
+// Immer sichtbare Zeile "PL Kunde" im Ansprechpartner-Block (auch wenn der Block eingeklappt ist).
+function buildPlKundeLeiste(p) {
+  const wrap = document.createElement("div");
+  wrap.className = "plk-leiste";
+  const k = plKundeKontakt(p);
+  if (k) {
+    const teile = [];
+    if (k.firma) teile.push(escapeHtml(k.firma));
+    if (k.telefon) teile.push(`<a href="tel:${escapeHtml(k.telefon.replace(/[^+\d]/g, ""))}">${escapeHtml(k.telefon)}</a>`);
+    if (k.email) teile.push(`<a href="mailto:${escapeHtml(k.email)}">${escapeHtml(k.email)}</a>`);
+    wrap.innerHTML = `<span class="plk-label">PL Kunde</span><span class="plk-name">${escapeHtml(k.name)}</span>${teile.length ? `<span class="plk-info">${teile.join(" · ")}</span>` : ""}<span class="plk-ok" title="Mit Ansprechpartner-Kontakt verknüpft">🔗 Kontakt</span>`;
+    return wrap;
+  }
+  const name = (p.pl_kaufland || "").trim();
+  wrap.innerHTML = `<span class="plk-label">PL Kunde</span><span class="plk-name">${name ? escapeHtml(name) : '<span class="empty-dash">–</span>'}</span><span class="plk-info">noch kein Kontakt hinterlegt</span>`;
+  const aktionen = document.createElement("span");
+  aktionen.className = "plk-aktionen";
+  async function verknuepfen(daten) {
+    if (!daten.name || !daten.name.trim()) { alert("Im Kontakt wurde kein Name gefunden."); return; }
+    try {
+      await createAnsprechpartner(p._id, daten, "PL Kunde");
+      renderTable();
+    } catch (err) { alert("Speichern fehlgeschlagen: " + err.message); }
+  }
+  if (name) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ap-add-btn";
+    btn.textContent = "Als Kontakt anlegen";
+    btn.title = "Legt „" + name + "“ als Ansprechpartner (PL Kunde) an.";
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const bekannt = Object.values(KONTAKTE_BY_ID).find(x => (x.name || "").trim().toLowerCase() === name.toLowerCase());
+      verknuepfen(bekannt ? { name: bekannt.name, firma: bekannt.firma, email: bekannt.email, telefon: bekannt.telefon } : { name });
+    });
+    aktionen.appendChild(btn);
+  }
+  const drop = buildContactDropzone(parsed => verknuepfen(parsed));
+  drop.classList.add("plk-drop");
+  aktionen.appendChild(drop);
+  wrap.appendChild(aktionen);
+  return wrap;
 }
 
 async function deleteAnsprechpartner(id, parentId, ctx = PROJEKT_AP_CTX) {
@@ -3846,6 +3912,7 @@ function buildApBlock(p, ctx = PROJEKT_AP_CTX) {
   addBtn.textContent = "+ Ansprechpartner hinzufügen";
   header.appendChild(addBtn);
   block.appendChild(header);
+  if (ctx === PROJEKT_AP_CTX) block.appendChild(buildPlKundeLeiste(p));
 
   const body = document.createElement("div");
   body.className = "detail-block-body";
@@ -4564,7 +4631,12 @@ function buildKopfKarte(p) {
     <div class="kk-grid">
       ${kvHtml("PL INNOTECH", kkText(p.pl_innotech))}
       ${kvHtml("PL Zeichnung", kkText(p.pl_zeichnung))}
-      ${kvHtml("PL Kunde", kkText(p.pl_kaufland))}
+      ${(() => {
+        const k = plKundeKontakt(p);
+        if (!k) return kvHtml("PL Kunde", kkText(p.pl_kaufland));
+        const kontakt = [k.telefon ? `<a href="tel:${escapeHtml(k.telefon.replace(/[^+\d]/g, ""))}">${escapeHtml(k.telefon)}</a>` : "", k.email ? `<a href="mailto:${escapeHtml(k.email)}">${escapeHtml(k.email)}</a>` : ""].filter(Boolean).join(" · ");
+        return kvHtml("PL Kunde 🔗", escapeHtml(k.name) + (kontakt ? `<div class="kk-l">${kontakt}</div>` : ""));
+      })()}
       ${kvHtml("Partner", kkText(partnerTxt))}
       ${kvHtml("Projektbeginn", kkDatum(p.projektbeginn))}
       ${kvHtml("Projektende", kkDatum(p.projektende))}
